@@ -6,6 +6,7 @@
 - Запуск: `docker compose up -d --build`. Проверка: `make test compose-check`.
 - Вход: `cmd/agent/main.go`; HTTP: `internal/server/server.go`.
 - Перед изменением интеграции читать `architecture/c4-container.md` и `../docs/mvp-plan.md`.
+- Тестовый gRPC-контур описан в `architecture/c4-component-grpc-probe.md`; результат — в `../docs/grpc-probe.md`.
 - Перед изменением HTTP читать `api/openapi.yaml`; обновить контракт и выполнить `make postman`.
 - `sync.yml` сопоставляет документацию и исходники; автоматический drift-check пока не реализован.
 
