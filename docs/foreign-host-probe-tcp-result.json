@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-14",
+  "source": "net.connect from the test RunNode container",
+  "port": 443,
+  "results": [
+    {
+      "host": "FR_NODE1",
+      "result": "timeout",
+      "timeout_seconds": 5
+    },
+    {
+      "host": "BG_NODE1",
+      "result": "connected"
+    },
+    {
+      "host": "ES_NODE1",
+      "result": "connected"
+    }
+  ]
+}

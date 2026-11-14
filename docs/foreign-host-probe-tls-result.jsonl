@@ -1,0 +1,6 @@
+{"at":"2026-11-14T11:30:29.855Z","event":"foreign_test_started","candidates":["BG_NODE1 VLESS TCP TLS","ES_NODE1 VLESS TCP TLS"],"live_core_mutated":false}
+{"at":"2026-11-14T11:30:55.352Z","event":"foreign_host_result","host":"BG_NODE1 VLESS TCP TLS","observatory_healthy":false,"http_status":null,"probe_attempted":true,"probe_error":"the outbound BRIDGE_TEST_0 is dead: GET request failed:app/observatory: outbound failed to relay connection > Get \"http://www.gstatic.com/generate_204\": EOFwith outbound handler report underlying connection failed"}
+{"at":"2026-11-14T11:30:55.352Z","event":"foreign_host_result","host":"ES_NODE1 VLESS TCP TLS","observatory_healthy":false,"http_status":null,"probe_attempted":true,"probe_error":"the outbound BRIDGE_TEST_1 is dead: GET request failed:app/observatory: outbound failed to relay connection > Get \"http://www.gstatic.com/generate_204\": EOFwith outbound handler report underlying connection failed"}
+{"at":"2026-11-14T11:30:55.552Z","event":"temporary_outbounds_removed","inventory_restored":true}
+{"at":"2026-11-14T11:30:55.595Z","event":"final_verification","base_config_unchanged":true,"live_process_unchanged":true,"live_inventory_unchanged":true}
+{"at":"2026-11-14T11:30:55.596Z","event":"failed","stage":"verify-http-success","error":"Foreign Host probe did not complete successfully; see sanitized result events"}

@@ -60,3 +60,13 @@ docker exec -i remnawave-node node - --apply < scripts/xray-grpc-probe.js
 Используются finally и независимое удаление тестового тега через 180 секунд при прерывании процесса. Временный изолированный процесс и файл его конфигурации удаляются при штатном завершении. После теста проверяются исходные теги, базовая конфигурация и идентичность процесса рабочего Xray.
 
 Подробности и ограничения: [docs/grpc-probe.md](docs/grpc-probe.md).
+
+## Проверка реального Foreign Host
+
+`scripts/foreign-host-probe.js` принимает JSON с `candidates`: массив объектов `label` и `outbound` (клиентский VLESS outbound с Bridge **VLESS UUID**). UUID записи пользователя Remnawave и его VLESS UUID могут различаться.
+
+Скрипт запускается внутри Remnawave Node и создаёт отдельный временный Xray: отдельный abstract API socket, отдельный SOCKS inbound и leastPing для каждого кандидата. Временный default outbound — blackhole, прямой обход не предусмотрен. Клиентские outbound добавляются только в этот экземпляр через gRPC stdin; файл стартовой конфигурации не содержит учётных данных. Рабочее ядро не изменяется.
+
+Проверяются успешная проба observatory и HTTP 204 через SOCKS → leastPing → Foreign Host. ObservatoryService включается только во временном ядре; ошибки перед выводом очищаются от значений клиентских настроек. Exit code 1 означает отсутствие успешного HTTP 204 либо ошибку теста: смотрите события `foreign_host_result`, `failed` и `final_verification`.
+
+Передавайте JSON через stdin из защищённого источника вне Git. Не помещайте токены, UUID, private keys или готовые outbound в репозиторий. После проверки скрипт удаляет временные outbound, завершает процесс и удаляет временный файл; baseline рабочего Xray проверяется повторно.

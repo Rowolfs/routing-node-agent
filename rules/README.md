@@ -7,6 +7,7 @@
 - Вход: `cmd/agent/main.go`; HTTP: `internal/server/server.go`.
 - Перед изменением интеграции читать `architecture/c4-container.md` и `../docs/mvp-plan.md`.
 - Тестовый gRPC-контур описан в `architecture/c4-component-grpc-probe.md`; результат — в `../docs/grpc-probe.md`.
+- Проверка реальных Foreign Hosts: `architecture/c4-component-foreign-host-probe.md`; учётные данные допускаются только через stdin.
 - Перед изменением HTTP читать `api/openapi.yaml`; обновить контракт и выполнить `make postman`.
 - `sync.yml` сопоставляет документацию и исходники; автоматический drift-check пока не реализован.
 
