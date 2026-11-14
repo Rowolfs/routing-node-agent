@@ -1,0 +1,280 @@
+{
+    "item": [
+        {
+            "name": "healthz",
+            "description": "",
+            "item": [
+                {
+                    "id": "8d52b526-c3f4-40e1-8293-0f79c0f42bbe",
+                    "name": "health",
+                    "request": {
+                        "name": "health",
+                        "description": {},
+                        "url": {
+                            "path": [
+                                "healthz"
+                            ],
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "query": [],
+                            "variable": []
+                        },
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "method": "GET",
+                        "body": {},
+                        "auth": null
+                    },
+                    "response": [
+                        {
+                            "id": "d6566d67-4442-458d-a3a3-3f5cab25c3f6",
+                            "name": "Process is serving; does not verify Xray or config access",
+                            "originalRequest": {
+                                "url": {
+                                    "path": [
+                                        "healthz"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "GET",
+                                "body": {}
+                            },
+                            "status": "OK",
+                            "code": 200,
+                            "header": [
+                                {
+                                    "key": "Content-Type",
+                                    "value": "application/json"
+                                }
+                            ],
+                            "body": "{\n  \"status\": \"ok\",\n  \"mode\": \"read-only\"\n}",
+                            "cookie": [],
+                            "_postman_previewlanguage": "json"
+                        }
+                    ],
+                    "event": [],
+                    "protocolProfileBehavior": {
+                        "disableBodyPruning": true
+                    }
+                }
+            ]
+        },
+        {
+            "name": "v1",
+            "description": "",
+            "item": [
+                {
+                    "name": "discovery",
+                    "description": "",
+                    "item": [
+                        {
+                            "id": "25a5c925-9e2d-432f-917a-fbcb2c1c4090",
+                            "name": "discovery",
+                            "request": {
+                                "name": "discovery",
+                                "description": {},
+                                "url": {
+                                    "path": [
+                                        "v1",
+                                        "discovery"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "GET",
+                                "body": {},
+                                "auth": {
+                                    "type": "bearer",
+                                    "bearer": [
+                                        {
+                                            "key": "token",
+                                            "value": "{{bearerToken}}"
+                                        }
+                                    ]
+                                }
+                            },
+                            "response": [
+                                {
+                                    "id": "50fa7350-e807-40e3-a715-49dbeb896190",
+                                    "name": "Allowlisted base config summary",
+                                    "originalRequest": {
+                                        "url": {
+                                            "path": [
+                                                "v1",
+                                                "discovery"
+                                            ],
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "query": [],
+                                            "variable": []
+                                        },
+                                        "header": [
+                                            {
+                                                "key": "Accept",
+                                                "value": "application/json"
+                                            },
+                                            {
+                                                "description": {
+                                                    "content": "Added as a part of security scheme: bearer",
+                                                    "type": "text/plain"
+                                                },
+                                                "key": "Authorization",
+                                                "value": "Bearer <token>"
+                                            }
+                                        ],
+                                        "method": "GET",
+                                        "body": {}
+                                    },
+                                    "status": "OK",
+                                    "code": 200,
+                                    "header": [
+                                        {
+                                            "key": "Content-Type",
+                                            "value": "application/json"
+                                        }
+                                    ],
+                                    "body": "{\n  \"source\": \"<string>\",\n  \"observed_at\": \"<dateTime>\",\n  \"routing_hash\": \"c8c87c75ef0c76a0c3ae7d74939d5386a27df703f048046c16036a76899427a0\",\n  \"balancers\": [\n    {\n      \"tag\": \"<string>\",\n      \"selector\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"strategy\": {\n        \"type\": \"<string>\"\n      }\n    },\n    {\n      \"tag\": \"<string>\",\n      \"selector\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"strategy\": {\n        \"type\": \"<string>\"\n      }\n    }\n  ],\n  \"outbound_tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"api_services\": [\n    \"<string>\",\n    \"<string>\"\n  ]\n}",
+                                    "cookie": [],
+                                    "_postman_previewlanguage": "json"
+                                },
+                                {
+                                    "id": "d76cc7bc-aced-4f31-970c-47999ee333af",
+                                    "name": "Missing or invalid credentials",
+                                    "originalRequest": {
+                                        "url": {
+                                            "path": [
+                                                "v1",
+                                                "discovery"
+                                            ],
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "query": [],
+                                            "variable": []
+                                        },
+                                        "header": [
+                                            {
+                                                "key": "Accept",
+                                                "value": "application/json"
+                                            },
+                                            {
+                                                "description": {
+                                                    "content": "Added as a part of security scheme: bearer",
+                                                    "type": "text/plain"
+                                                },
+                                                "key": "Authorization",
+                                                "value": "Bearer <token>"
+                                            }
+                                        ],
+                                        "method": "GET",
+                                        "body": {}
+                                    },
+                                    "status": "Unauthorized",
+                                    "code": 401,
+                                    "header": [
+                                        {
+                                            "key": "Content-Type",
+                                            "value": "application/json"
+                                        }
+                                    ],
+                                    "body": "{\n  \"error\": \"<string>\"\n}",
+                                    "cookie": [],
+                                    "_postman_previewlanguage": "json"
+                                },
+                                {
+                                    "id": "81f7a463-bfe8-4544-8a10-35294f6fb10d",
+                                    "name": "Configuration source unavailable",
+                                    "originalRequest": {
+                                        "url": {
+                                            "path": [
+                                                "v1",
+                                                "discovery"
+                                            ],
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "query": [],
+                                            "variable": []
+                                        },
+                                        "header": [
+                                            {
+                                                "key": "Accept",
+                                                "value": "application/json"
+                                            },
+                                            {
+                                                "description": {
+                                                    "content": "Added as a part of security scheme: bearer",
+                                                    "type": "text/plain"
+                                                },
+                                                "key": "Authorization",
+                                                "value": "Bearer <token>"
+                                            }
+                                        ],
+                                        "method": "GET",
+                                        "body": {}
+                                    },
+                                    "status": "Service Unavailable",
+                                    "code": 503,
+                                    "header": [
+                                        {
+                                            "key": "Content-Type",
+                                            "value": "application/json"
+                                        }
+                                    ],
+                                    "body": "{\n  \"error\": \"<string>\"\n}",
+                                    "cookie": [],
+                                    "_postman_previewlanguage": "json"
+                                }
+                            ],
+                            "event": [],
+                            "protocolProfileBehavior": {
+                                "disableBodyPruning": true
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "event": [],
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://127.0.0.1:18081"
+        }
+    ],
+    "info": {
+        "_postman_id": "46c6cb91-e83c-4479-9bdb-d678ac2eafe7",
+        "name": "Routing Agent diagnostic API",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "description": {
+            "content": "Read-only bootstrap. Not the full MVP. Contract maintained manually; no generator configured.",
+            "type": "text/plain"
+        }
+    }
+}

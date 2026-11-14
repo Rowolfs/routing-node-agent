@@ -1,0 +1,7 @@
+.git
+.secrets
+.env
+rules
+docs
+bin
+*.tar

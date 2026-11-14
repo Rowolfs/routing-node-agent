@@ -1,0 +1,14 @@
+api:
+  paths:
+    - "internal/server/**"
+  generate: ""
+  contract: "openapi.yaml"
+architecture:
+  paths:
+    - "cmd/**"
+    - "internal/**"
+    - "go.mod"
+    - "Dockerfile*"
+    - "compose.yaml"
+    - "scripts/**"
+    - "Makefile"

@@ -1,0 +1,5 @@
+# Offline packaging: make image builds the Linux binary on the development host.
+FROM scratch
+COPY agent /agent
+USER 1000:1000
+ENTRYPOINT ["/agent"]
