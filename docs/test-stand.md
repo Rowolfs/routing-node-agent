@@ -32,3 +32,5 @@ Linux amd64, Remnawave Node 2.8.0, Xray 26.6.27. Существующая нод
 
 Панель: `ssh -N -L 18080:127.0.0.1:18080 deploy@<test-host>`, затем http://127.0.0.1:18080.
 Логин admin; пароль хранится в `$HOME/backyard-routing/routing-panel/.secrets/admin-password` на сервере.
+
+Последующий этап проверки gRPC описан в [grpc-probe.md](grpc-probe.md). Исходный отчёт выше относится только к запуску диагностических сервисов.

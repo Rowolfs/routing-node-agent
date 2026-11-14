@@ -1,0 +1,1 @@
+{"at":"2026-11-14T10:39:19.942Z","event":"preflight","version":"Xray 26.6.27 (Xray, Penetrates Everything.) 45cf289 (go1.26.4 linux/amd64)","runtime_tags":["BLOCK","DIRECT","DNS_OUT","FOREIGN"],"foreign_balancer_target":[],"observatory_service_enabled":false,"mode":"read-only"}

@@ -1,0 +1,6 @@
+{"at":"2026-11-14T10:34:26.793Z","event":"preflight","version":"Xray 26.6.27 (Xray, Penetrates Everything.) 45cf289 (go1.26.4 linux/amd64)","runtime_tags":["BLOCK","DIRECT","DNS_OUT","FOREIGN"],"foreign_balancer_target":[],"observatory_service_enabled":false,"mode":"reversible-test"}
+{"at":"2026-11-14T10:34:27.031Z","event":"live_added","tag":"FOREIGN-BYR-PROBE-1c17a191aeaee2dd","selected_by":["FOREIGN_BALANCER"],"canary":"rejects all connections"}
+{"at":"2026-11-14T10:34:45.599Z","event":"live_observatory_detected","connection_attempts":2,"balancer_target":[]}
+{"at":"2026-11-14T10:34:45.686Z","event":"live_removed","runtime_inventory_restored":true,"checking_next_observer_cycle":true}
+{"at":"2026-11-14T10:35:21.759Z","event":"final_verification","base_config_unchanged":true,"live_xray_process_unchanged":true,"runtime_inventory_restored":true}
+{"at":"2026-11-14T10:35:21.760Z","event":"failed","error":"Canary received another connection after removal"}

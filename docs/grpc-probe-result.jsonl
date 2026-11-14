@@ -1,0 +1,9 @@
+{"at":"2026-11-14T10:36:08.422Z","event":"preflight","version":"Xray 26.6.27 (Xray, Penetrates Everything.) 45cf289 (go1.26.4 linux/amd64)","runtime_tags":["BLOCK","DIRECT","DNS_OUT","FOREIGN"],"foreign_balancer_target":[],"observatory_service_enabled":false,"mode":"reversible-test"}
+{"at":"2026-11-14T10:36:08.569Z","event":"live_added","tag":"FOREIGN-BYR-PROBE-11d517755a5f9fe2","selected_by":["FOREIGN_BALANCER"],"canary":"rejects all connections"}
+{"at":"2026-11-14T10:36:30.629Z","event":"live_observatory_detected","connection_attempts":2,"balancer_target":[]}
+{"at":"2026-11-14T10:36:30.720Z","event":"live_removed","runtime_inventory_restored":true,"checking_next_observer_cycle":true}
+{"at":"2026-11-14T10:36:36.722Z","event":"live_probe_drained","grace_seconds":6,"late_attempt_offsets_ms":[0,403,1007]}
+{"at":"2026-11-14T10:37:12.742Z","event":"live_removal_measurement","settled_attempts":5,"final_attempts":5,"attempt_offsets_after_removal_ms":[0,403,1007]}
+{"at":"2026-11-14T10:37:12.742Z","event":"live_observatory_stopped","wait_seconds":36,"new_connection_attempts":0}
+{"at":"2026-11-14T10:37:14.986Z","event":"isolated_dynamic_selected","probe_requests":1,"selected_tag":"BYR_TEST_DYNAMIC","xray_process_unchanged":true}
+{"at":"2026-11-14T10:37:18.112Z","event":"final_verification","live":{"add_outbound":true,"remove_outbound":true,"observer_detected":true,"no_probes_after_drain_and_removal":true,"draining_attempt_offsets_ms":[0,403,1007],"runtime_inventory_restored":true,"tag":"FOREIGN-BYR-PROBE-11d517755a5f9fe2"},"isolated":{"add_outbound":true,"healthy_observer_probe":true,"least_ping_selected_dynamic":true,"remove_outbound":true,"removed_not_selected":true,"observer_stopped":true,"process_unchanged":true},"base_config_unchanged":true,"live_xray_process_unchanged":true,"runtime_inventory_restored":true}
