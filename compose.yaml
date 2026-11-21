@@ -9,11 +9,15 @@ services:
     network_mode: host
     user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
     environment:
+      NODE_ID: "${NODE_ID:-}"
+      PANEL_URL: "http://127.0.0.1:${PANEL_PORT:-18080}"
+      STATE_FILE: /var/lib/backyard/state.json
       LISTEN_ADDR: "127.0.0.1:${AGENT_PORT:-18081}"
       REMNAWAVE_CREDENTIALS_FILE: /run/secrets/remnawave.json
       AGENT_TOKEN_FILE: /run/secrets/agent-token
     volumes:
       - ${SECRETS_DIR:-./.secrets}:/run/secrets:ro
+      - ${STATE_DIR:-./.state}:/var/lib/backyard
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]

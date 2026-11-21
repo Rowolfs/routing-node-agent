@@ -1,14 +1,18 @@
 # C4 Container
 
-Контейнеры и связи текущей реализации; будущие компоненты исключены.
+Текущие реализованные компоненты и связи управления outbound.
 
 ```mermaid
 C4Container
-  System_Boundary(system, "Routing Agent") {
-    Container(agent, "agent", "Go / net/http / Docker Compose", "Аутентификация и сводка конфигурации")
+  System_Boundary(system, "Routing Agent / Docker Compose") {
+    Container(agent, "agent", "Go / gRPC", "Reconciliation, REST diagnostics, polling")
+    ContainerDb(journal, "Локальный журнал", "JSON / fsync / 0600", "Принятая ревизия и ownership receipts")
   }
-  System_Ext(panel, "Routing Panel", "Другой репозиторий")
-  System_Ext(node, "Remnawave Node 2.8.0", "Внутренний HTTP API")
-  Rel(panel, agent, "GET /v1/discovery", "HTTP loopback / Bearer")
-  Rel(agent, node, "GET /internal/get-config", "Abstract Unix socket / token")
+  System_Ext(panel, "Routing Panel", "Desired state и отчёты")
+  System_Ext(node, "Remnawave Node 2.8.0", "Базовый get-config")
+  System_Ext(xray, "Рабочий Xray", "Выполняет маршрутизацию")
+  Rel(agent, journal, "Атомарно сохраняет перед изменениями", "Filesystem")
+  Rel(agent, panel, "GET desired / POST report каждые 5s", "HTTP / loopback / Bearer")
+  Rel(agent, node, "Читает balancers и статические теги", "Abstract Unix HTTP")
+  Rel(agent, xray, "Сверяет и применяет управляемые outbound", "gRPC / abstract Unix socket")
 ```

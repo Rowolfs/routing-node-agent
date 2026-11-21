@@ -1,14 +1,16 @@
 # C4 Context
 
-Контекст реализованного диагностического сервиса.
+Текущие реализованные компоненты и связи управления outbound.
 
 ```mermaid
 C4Context
-  Person(operator, "Администратор", "Запускает диагностический стенд")
-  System(agent, "Routing Agent", "Читает базовую конфигурацию")
-  System_Ext(panel, "Routing Panel", "Запрашивает сводку")
-  System_Ext(node, "Remnawave Node 2.8.0", "Хранит базовую конфигурацию Xray")
-  Rel(operator, agent, "Разворачивает", "SSH / Docker Compose")
-  Rel(panel, agent, "Читает discovery", "HTTP loopback / Bearer")
-  Rel(agent, node, "Читает get-config", "HTTP / abstract Unix socket")
+  Person(admin, "Администратор", "Управляет назначениями")
+  System(app, "Routing Agent", "Локальное применение и восстановление outbound")
+  System_Ext(peer, "Routing Panel", "Desired state и приём отчётов")
+  System_Ext(remna, "Remnawave Node 2.8.0", "Базовая конфигурация RunNode")
+  System_Ext(xray, "Xray 26.6.27", "Работающая маршрутизация")
+  Rel(admin, app, "Разворачивает", "SSH / Compose")
+  Rel(app, peer, "Получает desired state и отправляет отчёты", "HTTP / loopback / Bearer")
+  Rel(app, remna, "Читает get-config", "HTTP / abstract Unix socket")
+  Rel(app, xray, "Stats, List, Add, Remove, BalancerInfo", "gRPC / abstract Unix socket")
 ```

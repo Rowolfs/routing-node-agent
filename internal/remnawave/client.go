@@ -33,12 +33,13 @@ type Balancer struct {
 }
 
 type Snapshot struct {
-	Source       string     `json:"source"`
-	ObservedAt   time.Time  `json:"observed_at"`
-	RoutingHash  string     `json:"routing_hash"`
-	Balancers    []Balancer `json:"balancers"`
-	OutboundTags []string   `json:"outbound_tags"`
-	APIServices  []string   `json:"api_services"`
+	Source               string     `json:"source"`
+	ObservedAt           time.Time  `json:"observed_at"`
+	RoutingHash          string     `json:"routing_hash"`
+	Balancers            []Balancer `json:"balancers"`
+	OutboundTags         []string   `json:"outbound_tags"`
+	APIServices          []string   `json:"api_services"`
+	ObservatorySelectors []string   `json:"observatory_selectors"`
 }
 
 type Client struct{ CredentialsFile string }
@@ -86,6 +87,9 @@ func Parse(b []byte) (Snapshot, error) {
 		Routing *struct {
 			Balancers []Balancer `json:"balancers"`
 		} `json:"routing"`
+		Observatory struct {
+			SubjectSelector []string `json:"subjectSelector"`
+		} `json:"observatory"`
 		Outbounds []struct {
 			Tag string `json:"tag"`
 		} `json:"outbounds"`
@@ -103,6 +107,7 @@ func Parse(b []byte) (Snapshot, error) {
 	routing, _ := json.Marshal(raw.Routing)
 	hash := sha256.Sum256(routing)
 	s := Snapshot{Source: "remnawave-node-2.8.0/internal/get-config", ObservedAt: time.Now().UTC(), RoutingHash: hex.EncodeToString(hash[:]), Balancers: config.Routing.Balancers, OutboundTags: []string{}, APIServices: config.API.Services}
+	s.ObservatorySelectors = append([]string{}, config.Observatory.SubjectSelector...)
 	if s.Balancers == nil {
 		s.Balancers = []Balancer{}
 	}

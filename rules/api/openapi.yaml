@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Routing Agent diagnostic API",
-    "version": "0.1.0",
-    "description": "Read-only bootstrap. Not the full MVP. Contract maintained manually; no generator configured."
+    "version": "0.2.0",
+    "description": "MVP control plane. Contract maintained manually from handlers; Go net/http has no configured generator."
   },
   "servers": [
     {
@@ -35,7 +35,7 @@
                     "mode": {
                       "type": "string",
                       "enum": [
-                        "read-only"
+                        "reconciliation"
                       ]
                     }
                   }
@@ -77,6 +77,68 @@
           },
           "503": {
             "description": "Configuration source unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/runtime": {
+      "get": {
+        "operationId": "runtimeReport",
+        "security": [
+          {
+            "agentToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "State conflict / agent not ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -172,6 +234,297 @@
             "items": {
               "type": "string"
             }
+          },
+          "observatory_selectors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Actual base observatory.subjectSelector prefixes; required for leastPing/leastLoad assignments."
+          }
+        }
+      },
+      "Outbound": {
+        "type": "object",
+        "required": [
+          "tag",
+          "address",
+          "port",
+          "uuid",
+          "transport",
+          "security",
+          "fingerprint"
+        ],
+        "properties": {
+          "tag": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "flow": {
+            "type": "string"
+          },
+          "transport": {
+            "type": "string"
+          },
+          "security": {
+            "type": "string"
+          },
+          "server_name": {
+            "type": "string"
+          },
+          "fingerprint": {
+            "type": "string"
+          },
+          "public_key": {
+            "type": "string"
+          },
+          "short_id": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Agent-only VLESS credential. Never returned by admin endpoints."
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "alpn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cert_pins": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cert_names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "xhttp": {
+            "type": "object",
+            "properties": {
+              "host": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "mode": {
+                "type": "string"
+              },
+              "headers": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Desired": {
+        "type": "object",
+        "required": [
+          "node_id",
+          "revision",
+          "assignments"
+        ],
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "assignments": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "host_id",
+                "balancer",
+                "outbound"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "host_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "balancer": {
+                  "type": "string"
+                },
+                "outbound": {
+                  "$ref": "#/components/schemas/Outbound"
+                }
+              }
+            }
+          }
+        }
+      },
+      "RuntimeReport": {
+        "type": "object",
+        "required": [
+          "node_id",
+          "revision",
+          "observed_at",
+          "grpc_ready",
+          "results",
+          "managed_tags",
+          "balancers"
+        ],
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "grpc_ready": {
+            "type": "boolean"
+          },
+          "xray_uptime": {
+            "type": "integer"
+          },
+          "base_hash": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "managed_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "balancers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tag": {
+                  "type": "string"
+                },
+                "selector": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "strategy": {
+                  "type": "string"
+                },
+                "selected": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "override": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "tag": {
+                  "type": "string"
+                },
+                "hash": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "applied",
+                    "error",
+                    "removed"
+                  ]
+                },
+                "error": {
+                  "type": "string"
+                },
+                "health": {
+                  "type": "string",
+                  "enum": [
+                    "unknown",
+                    "up",
+                    "down",
+                    "selected"
+                  ]
+                }
+              }
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "assignment_id": {
+                  "type": "string"
+                },
+                "operation": {
+                  "type": "string"
+                },
+                "outcome": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "runtime_tags": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string"
+            },
+            "description": "Actual runtime inventory. Required when grpc_ready=true; deletion also requires tag absence here."
+          },
+          "observatory_selectors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Actual base observatory.subjectSelector prefixes; required for leastPing/leastLoad assignments."
           }
         }
       }

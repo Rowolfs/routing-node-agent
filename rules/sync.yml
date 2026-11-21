@@ -1,6 +1,7 @@
 api:
   paths:
     - "internal/server/**"
+    - "internal/model/**"
   generate: ""
   contract: "openapi.yaml"
 architecture:

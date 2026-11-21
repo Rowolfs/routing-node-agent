@@ -1,41 +1,32 @@
-# План MVP и подтверждённые ограничения
+# Реализованный объём MVP
 
-Текущий этап: первоначальный Compose-стенд с диагностикой. Полный MVP ещё не реализован.
+## Реализовано
 
-## Подтверждено на стенде
+- Постоянный Go gRPC-адаптер Xray 26.6.27: Stats, ListOutbounds, AddOutbound, RemoveOutbound, GetBalancerInfo; ObservatoryService читается при наличии.
+- Балансировщики/selectors читаются из внутреннего get-config Remnawave Node 2.8.0. Runtime inventory читается отдельно через gRPC.
+- PostgreSQL: inventory, Bridge VLESS UUID, назначения, ревизии, tombstones, отчёты и события. Секретные значения AES-GCM, master-key вне БД.
+- Read-only синхронизация Remnawave Panel: только GET /api/hosts и GET /api/nodes, rawInbound используется временно; server private keys не сохраняются.
+- Нормализация VLESS TCP TLS/Reality и базового XHTTP TLS/Reality. Host public address/port и security override учитываются отдельно от внутреннего inbound.
+- Агент получает полный desired state каждые 5s, хранит локальный журнал 0600, восстанавливает управляемые outbound после потери runtime-состояния. Backend не требуется для исполнения последней принятой ревизии.
+- Ownership receipt записывается до Add. При Remove проверяются журнал, runtime hash и отсутствие тега в статическом профиле. Неизвестные теги не удаляются, даже если похожи на Backyard.
+- Backend подтверждает tombstone только по актуальному полному отчёту, когда тег отсутствует и в ownership, и в фактическом runtime inventory. Потеря локального журнала не позволяет ложно подтвердить удаление.
+- Для leastPing/leastLoad тег проверяется одновременно по selectors балансировщика и observatory; изменение профиля снимает небезопасный owned outbound.
+- Минимальная панель: настройка Bridge, выбор RunNode/Host/балансировщика, добавление/удаление, ошибки, health и события. Визуальная переработка отложена.
+- Оба приложения и PostgreSQL разворачиваются Docker Compose.
 
-- Remnawave Node: 2.8.0; Xray-core: 26.6.27; Linux amd64.
-- Remnawave Node работает с network_mode: host; внутренний HTTP и Xray gRPC используют abstract Unix sockets.
-- Runtime environment хранится в /run/s6/container_environment; обычный docker exec не наследует значения s6.
-- /internal/get-config возвращает базовую конфигурацию; обнаружены DIRECT_FIRST (leastLoad) и FOREIGN_BALANCER (leastPing).
-- В базовой конфигурации объявлены HandlerService, StatsService, RoutingService. Доступность конкретных RPC требует отдельной проверки.
-- Текущий агент не меняет outbounds, inbounds или routing.rules.
+## Проверки
 
-## Следующие этапы
+- Native Xray integration: VLESS TCP TLS и XHTTP TLS действительно передают HTTP 204, leastPing выбирает динамический outbound, Remove исключает его.
+- Native восстановление: отдельный реальный Xray перезапущен, новый экземпляр агента восстановил outbound из журнала без Backend, статический DIRECT сохранён.
+- SQL/HTTP integration: шифрование, неверный master-key, duplicate assignment, ревизии, disable/re-enable Host, смена Bridge, CSRF, разделение admin/agent полномочий, подтверждение удаления и защита потерянного журнала.
+- Исторические внешние тесты реальных Foreign Hosts: docs/foreign-host-probe.md. Они не подтверждали успешность предоставленного Bridge UUID. Для актуальной доступности нужен отдельный повторный сетевой тест.
 
-1. Перенести проверенные операции gRPC из диагностического прототипа в Go-адаптер агента: inventory, Add/Remove, обработка ошибок и таймаутов. Отчёт прототипа — grpc-probe.md. Отдельно остаются рабочий здоровый Foreign Host и сценарий leastLoad.
-2. Проверить версию и реальные ответы Remnawave Panel API; собрать параметры VLESS/TLS/Reality и транспорта из Host и Profile; определить поддержанные сочетания.
-3. Ввести PostgreSQL, Bridge UUID, назначения и ревизии desired state. Уникальность назначения: RunNode + balancer tag + Foreign Host UUID.
-4. Реализовать локальный reconciliation, учёт принадлежащих Backyard outbound, обновления, удаление с подтверждением и восстановление после рестарта Xray/агента. Сохранять последнюю принятую ревизию локально.
-5. Реализовать выбор RunNode/Host/балансировщика в панели, статусы операций и диагностику.
-6. Реализовать mTLS для межсерверных соединений, безопасное управление ключами и ограничение доступа.
-7. Добавить Ansible playbooks для RunNodes и Foreign Nodes. Сервисы Backyard всегда запускать через Docker Compose; Ansible управляет установкой и обновлением, а не назначениями.
+## Остаётся за рамками этих четырёх этапов
 
-## Правила проверки
+- mTLS и удалённые agent endpoints: текущие Backend/Agent URL ограничены loopback. Зарегистрирован один агент NODE_ID; остальные RunNodes отображаются без возможности назначения до подключения агента.
+- Ansible playbooks для RunNodes и Foreign Nodes.
+- Полный дизайн интерфейса, роли пользователей, Probe Engine, site/censorship checks, автоматический failover, routing.rules editor.
+- Mux/sockopt/masks/custom JSON templates и расширенные XHTTP параметры: показываются неподдержанными, не игнорируются молча.
+- После пересоздания Remnawave Node контейнера нужно обновить runtime credentials экспортирующим скриптом; обычный рестарт только Xray использует прежние сокеты.
 
-- Readiness конфигурации, процесс агента и доступность Xray — разные состояния.
-- Selectors сопоставляются с префиксами тегов; перед назначением проверять попадание тега во все группы, не ограничиваться выбранной.
-- Для существующих leastPing/leastLoad отдельно подтвердить observatory; подтверждения из main Xray недостаточно.
-- Не копировать статический FOREIGN outbound в Git: он содержит данные подключения.
-- Не менять рабочий статический профиль ради проверки. Сначала подготовить обратимый изолированный тест и сохранить исходное состояние.
-
-## Источники
-
-- https://github.com/remnawave/node/blob/2.8.0/src/main.ts
-- https://github.com/remnawave/node/blob/2.8.0/src/modules/internal/internal.controller.ts
-- https://github.com/remnawave/node/blob/2.8.0/src/common/middlewares/token-auth.middleware.ts
-
-## Пробелы документации
-
-HTTP-контракт поддерживается вручную: в проекте нет OpenAPI-генератора. Команда генерации Postman: make postman.
-БД и ERD отсутствуют, поскольку хранение назначений ещё не реализовано. Автоматическая проверка sync.yml пока не добавлена.
+Applied означает подтверждённую конфигурацию. Unknown health не означает недоступность; выбранный leastPing тег и положительный ObservatoryService — отдельные наблюдения.

@@ -1,0 +1,32 @@
+syntax = "proto3";
+package backyard.xray.wire;
+option go_package = "github.com/Rowolfs/routing-node-agent/internal/xraypb";
+// Wire-compatible client subset of Xray v26.6.27. Field numbers and Typed.type
+// names follow the upstream protos. RPC paths are the upstream service names.
+// Sources: github.com/XTLS/Xray-core/tree/v26.6.27/{core,app,proxy,transport}
+message Empty {}
+message Typed { string type = 1; bytes value = 2; }
+message Outbound { string tag = 1; Typed sender_settings = 2; Typed proxy_settings = 3; }
+message AddRequest { Outbound outbound = 1; }
+message RemoveRequest { string tag = 1; }
+message ListResponse { repeated Outbound outbounds = 1; }
+message Sender { Stream stream_settings = 2; }
+message Stream { repeated Transport transport_settings = 2; string security_type = 3; repeated Typed security_settings = 4; string protocol_name = 5; }
+message Transport { Typed settings = 2; string protocol_name = 3; }
+message Address { oneof address { bytes ip = 1; string domain = 2; } }
+message User { Typed account = 3; }
+message Endpoint { Address address = 1; uint32 port = 2; User user = 3; }
+message VLESS { Endpoint vnext = 1; }
+message Account { string id = 1; string flow = 2; string encryption = 3; }
+message TLS { string server_name = 3; repeated string next_protocol = 4; string fingerprint = 11; repeated string verify_peer_cert_by_name = 17; repeated bytes pinned_peer_cert_sha256 = 22; }
+message Reality { string fingerprint = 21; string server_name = 22; bytes public_key = 23; bytes short_id = 24; string spider_x = 26; repeated int64 spider_y = 27; }
+message XHTTP { string host = 1; string path = 2; string mode = 3; map<string,string> headers = 4; }
+message Stats { uint32 uptime = 10; }
+message BalancerRequest { string tag = 1; }
+message Target { repeated string tag = 1; }
+message Override { string target = 2; }
+message Balancer { Override override = 5; Target principle_target = 6; }
+message BalancerResponse { Balancer balancer = 1; }
+message ObservationResponse { Observation status = 1; }
+message Observation { repeated OutboundStatus status = 1; }
+message OutboundStatus { bool alive = 1; int64 delay = 2; string last_error_reason = 3; string outbound_tag = 4; int64 last_seen_time = 5; int64 last_try_time = 6; }

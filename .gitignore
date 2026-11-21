@@ -3,3 +3,7 @@
 bin/
 *.tar
 *.log
+.state/
+backups/
+*.dump
+*.tar.gz

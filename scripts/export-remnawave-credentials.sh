@@ -25,4 +25,6 @@ if [ ! -s "$destination/agent-token" ]; then
     python3 -c 'import secrets; print(secrets.token_hex(32))' > "$destination/agent-token"
 fi
 chmod 600 "$destination/remnawave.json" "$destination/agent-token"
+mkdir -p "${STATE_DIR:-.state}"
+chmod 700 "${STATE_DIR:-.state}"
 printf '%s\n' 'Node credentials refreshed; no Xray configuration was changed.'
