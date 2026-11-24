@@ -14,3 +14,5 @@ C4Context
   Rel(app, remna, "Читает get-config", "HTTP / abstract Unix socket")
   Rel(app, xray, "Stats, List, Add, Remove, BalancerInfo", "gRPC / abstract Unix socket")
 ```
+
+Подготовка будущего probing без второго рабочего Xray: [служебный профиль](c4-component-probe-profile.md). Фрагмент проверен локально и ещё не применён к рабочему профилю.

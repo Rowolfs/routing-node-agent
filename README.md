@@ -56,3 +56,5 @@ Native integration использует установленный бинарн�
 Контракты, C4 и sync map: `rules/`. Объём/ограничения: `docs/mvp-plan.md`. Предыдущие независимые CLI-прототипы сохранены в `scripts/` и исторических отчётах.
 
 XHTTP extra: padding/obfs, session ID, sequence/uplink placement, размеры и интервалы POST, xmux передаются через native gRPC. Пользовательский JSON-шаблон Host (xrayJsonTemplateUuid) остаётся неподдерживаемым. Отдельный downloadSettings требует собственного stream-контракта и отклоняется явно. Обновление выполнять в порядке Agent → Backend. Подробности: rules/api/xhttp.md.
+
+Подготовка probing через существующий Xray: [служебный SOCKS и PROBE-балансировщик](docs/probe-profile.md), [JSON-фрагмент](docs/examples/probe-profile-fragment.json). Это подготовленный профиль; кнопки probing ещё не входят в текущий релиз.

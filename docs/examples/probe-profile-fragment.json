@@ -1,0 +1,23 @@
+{
+  "inbounds": [
+    {
+      "tag": "BACKYARD_PROBE_SOCKS",
+      "listen": "127.0.0.1",
+      "port": 18082,
+      "protocol": "socks",
+      "settings": {"auth": "noauth", "udp": false},
+      "sniffing": {"enabled": false}
+    }
+  ],
+  "outbounds": [
+    {"tag": "PROBE_BLOCK", "protocol": "blackhole"}
+  ],
+  "routing": {
+    "rules": [
+      {"type": "field", "inboundTag": ["BACKYARD_PROBE_SOCKS"], "balancerTag": "PROBE"}
+    ],
+    "balancers": [
+      {"tag": "PROBE", "selector": ["PROBE-BYR-"], "fallbackTag": "PROBE_BLOCK", "strategy": {"type": "random"}}
+    ]
+  }
+}

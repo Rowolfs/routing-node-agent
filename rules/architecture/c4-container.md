@@ -16,3 +16,5 @@ C4Container
   Rel(agent, node, "Читает balancers и статические теги", "Abstract Unix HTTP")
   Rel(agent, xray, "Сверяет и применяет управляемые outbound", "gRPC / abstract Unix socket")
 ```
+
+Подготовка будущего probing без второго рабочего Xray: [служебный профиль](c4-component-probe-profile.md). Фрагмент проверен локально и ещё не применён к рабочему профилю.
