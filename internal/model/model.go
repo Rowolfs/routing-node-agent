@@ -2,6 +2,7 @@ package model
 
 import (
 	"encoding/json"
+	"strings"
 	"time"
 )
 
@@ -58,13 +59,15 @@ type Event struct {
 	Outcome      string    `json:"outcome"`
 }
 type Balancer struct {
-	Tag      string   `json:"tag"`
-	Selector []string `json:"selector"`
-	Strategy string   `json:"strategy"`
-	Selected []string `json:"selected"`
-	Override string   `json:"override,omitempty"`
+	FallbackTag string   `json:"fallback_tag,omitempty"`
+	Tag         string   `json:"tag"`
+	Selector    []string `json:"selector"`
+	Strategy    string   `json:"strategy"`
+	Selected    []string `json:"selected"`
+	Override    string   `json:"override,omitempty"`
 }
 type Report struct {
+	BaseOutboundTags     []string   `json:"base_outbound_tags"`
 	RoutingReady         bool       `json:"routing_ready"`
 	RoutingHash          string     `json:"routing_hash,omitempty"`
 	ProbeReady           bool       `json:"probe_ready"`
@@ -88,4 +91,18 @@ func Clone[T any](value T) T {
 	var v T
 	_ = json.Unmarshal(b, &v)
 	return v
+}
+
+func CanonicalStrategy(value string) string {
+	switch strings.ToLower(value) {
+	case "", "random":
+		return "random"
+	case "roundrobin":
+		return "roundRobin"
+	case "leastping":
+		return "leastPing"
+	case "leastload":
+		return "leastLoad"
+	}
+	return value
 }

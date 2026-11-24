@@ -769,6 +769,9 @@
                 },
                 "override": {
                   "type": "string"
+                },
+                "fallback_tag": {
+                  "type": "string"
                 }
               }
             }
@@ -855,6 +858,13 @@
           },
           "routing_hash": {
             "type": "string"
+          },
+          "base_outbound_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Static outbound tags reported by the current Node base JSON; required for balancer mutations."
           }
         }
       },

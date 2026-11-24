@@ -214,6 +214,7 @@ func (e *Engine) RunOnce(ctx context.Context) {
 		r.Error = "base_config_unavailable"
 		return
 	}
+	r.BaseOutboundTags = append([]string{}, snapshot.OutboundTags...)
 	if e.controller != nil && len(e.state.Desired.Routing) > 0 {
 		provider, ok := e.source.(interface {
 			RoutingSource(context.Context) (remnawave.RouteSource, error)
@@ -262,7 +263,7 @@ func (e *Engine) RunOnce(ctx context.Context) {
 			r.Error = xray.Code(err)
 			return
 		}
-		group := model.Balancer{Tag: b.Tag, Selector: b.Selector, Strategy: b.Strategy.Type, Selected: append([]string{}, selected...), Override: override}
+		group := model.Balancer{FallbackTag: b.FallbackTag, Tag: b.Tag, Selector: b.Selector, Strategy: model.CanonicalStrategy(b.Strategy.Type), Selected: append([]string{}, selected...), Override: override}
 		r.Balancers = append(r.Balancers, group)
 		groups[b.Tag] = group
 	}

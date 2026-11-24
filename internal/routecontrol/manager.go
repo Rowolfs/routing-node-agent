@@ -150,7 +150,7 @@ func (m *Manager) Ensure(ctx context.Context, source remnawave.RouteSource, owne
 	if err != nil {
 		return snapshot, "", err
 	}
-	if !reflect.DeepEqual(actual, plan.Tags) {
+	if !reflect.DeepEqual(actual, plan.Tags) || m.state.Hash != plan.Hash {
 		overrides := map[string]string{}
 		for _, b := range source.Snapshot.Balancers {
 			_, target, err := m.Client.Balancer(ctx, b.Tag)

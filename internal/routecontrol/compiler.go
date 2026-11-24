@@ -197,6 +197,16 @@ func (c Compiler) Build(ctx context.Context, source remnawave.RouteSource, owned
 	balances = append(balances, map[string]any{"tag": BalancerTag, "selector": []string{ProbePrefix}, "fallbackTag": BlockTag, "strategy": map[string]any{"type": "random"}})
 	route["rules"] = rules
 	route["balancers"] = balances
+	// ListRule is the runtime fingerprint available through gRPC. Include the
+	// whole policy, so balancer-only changes cannot look already applied.
+	identity, _ := json.Marshal(route)
+	policyHash := digest(identity)[:16]
+	for i, item := range rules {
+		rule := item.(map[string]any)
+		tag := rule["ruleTag"].(string) + "_" + policyHash
+		rule["ruleTag"] = tag
+		tags[i] = tag
+	}
 	raw, _ := json.Marshal(route)
 	var list struct {
 		Balancers []remnawave.Balancer `json:"balancers"`

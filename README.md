@@ -61,3 +61,5 @@ XHTTP extra: padding/obfs, session ID, sequence/uplink placement, размеры
 Подготовка probing через существующий Xray: [служебный SOCKS и PROBE-балансировщик](docs/probe-profile.md), [JSON-фрагмент](docs/examples/probe-profile-fragment.json). Это подготовленный профиль; кнопки probing ещё не входят в текущий релиз.
 
 Автоматическая маршрутизация и проверки Host: [контракт и эксплуатация](rules/api/probing.md).
+
+Управление группами, стратегиями и fallback: [контракт балансировщиков](rules/api/balancers.md).

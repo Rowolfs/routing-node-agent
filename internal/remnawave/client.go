@@ -25,9 +25,10 @@ type Credentials struct {
 }
 
 type Balancer struct {
-	Tag      string   `json:"tag"`
-	Selector []string `json:"selector"`
-	Strategy struct {
+	FallbackTag string   `json:"fallbackTag,omitempty"`
+	Tag         string   `json:"tag"`
+	Selector    []string `json:"selector"`
+	Strategy    struct {
 		Type string `json:"type"`
 	} `json:"strategy"`
 }

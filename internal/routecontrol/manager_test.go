@@ -54,7 +54,7 @@ func TestNativeOwnedRoutingBootstrapAndRecovery(t *testing.T) {
 	defer target.Close()
 	userPort := port(t)
 	rawRouting := json.RawMessage(`{"rules":[{"type":"field","inboundTag":["api-in"],"outboundTag":"api"},{"type":"field","network":"tcp","outboundTag":"MAIN"}],"balancers":[]}`)
-	config := map[string]any{"log": map[string]any{"loglevel": "none"}, "stats": map[string]any{}, "api": map[string]any{"tag": "api", "services": []string{"HandlerService", "StatsService", "RoutingService"}}, "routing": rawRouting, "inbounds": []any{map[string]any{"tag": "api-in", "listen": "@" + socket, "protocol": "tunnel", "settings": map[string]any{"address": "127.0.0.1", "network": "tcp"}}, map[string]any{"tag": "user-socks", "listen": "127.0.0.1", "port": userPort, "protocol": "socks", "settings": map[string]any{"auth": "noauth"}}}, "outbounds": []any{map[string]any{"tag": "MAIN", "protocol": "freedom", "settings": map[string]any{"finalRules": []any{map[string]any{"action": "allow", "ip": []string{"127.0.0.1/32"}}}}}}, "observatory": map[string]any{"subjectSelector": []string{"NO_OBSERVE"}, "probeURL": target.URL, "probeInterval": "1h"}}
+	config := map[string]any{"log": map[string]any{"loglevel": "none"}, "stats": map[string]any{}, "api": map[string]any{"tag": "api", "services": []string{"HandlerService", "StatsService", "RoutingService", "ObservatoryService"}}, "routing": rawRouting, "inbounds": []any{map[string]any{"tag": "api-in", "listen": "@" + socket, "protocol": "tunnel", "settings": map[string]any{"address": "127.0.0.1", "network": "tcp"}}, map[string]any{"tag": "user-socks", "listen": "127.0.0.1", "port": userPort, "protocol": "socks", "settings": map[string]any{"auth": "noauth"}}}, "outbounds": []any{map[string]any{"tag": "MAIN", "protocol": "freedom", "settings": map[string]any{"finalRules": []any{map[string]any{"action": "allow", "ip": []string{"127.0.0.1/32"}}}}}}, "observatory": map[string]any{"subjectSelector": []string{"NO_OBSERVE"}, "probeURL": target.URL, "probeInterval": "200ms"}}
 	foreignPort := port(t)
 	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	cert := &x509.Certificate{SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "localhost"}, DNSNames: []string{"localhost"}, NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(time.Hour), KeyUsage: x509.KeyUsageDigitalSignature, ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}}
@@ -223,4 +223,82 @@ func TestNativeOwnedRoutingBootstrapAndRecovery(t *testing.T) {
 	if !request(userPort) || request(ProbePort) {
 		t.Fatal("restart restoration failed")
 	}
+	// New dynamically loaded pools share one observatory. No profile reload is
+	// needed for a new pool or for observing a handler added after startup.
+	block, err := restored.Compiler.compile(context.Background(), map[string]any{"outbounds": []any{map[string]any{"tag": "BLOCK", "protocol": "blackhole"}}})
+	if err != nil || client.AddRaw(context.Background(), block.Outbound[0]) != nil {
+		t.Fatal("fallback setup failed")
+	}
+	memberTag := "NO_OBSERVE-G1--BYR-22222222222242228222222222222222"
+	policy := func(strategy string) json.RawMessage {
+		raw, _ := json.Marshal(map[string]any{"rules": []any{map[string]any{"type": "field", "network": "tcp", "balancerTag": "pool"}}, "balancers": []any{map[string]any{"tag": "pool", "selector": []string{"NO_OBSERVE-G1-"}, "fallbackTag": "BLOCK", "strategy": map[string]any{"type": strategy}}}})
+		return raw
+	}
+	for _, strategy := range []string{"random", "roundRobin", "leastPing", "leastLoad"} {
+		if _, _, err := restored.Ensure(context.Background(), source, policy(strategy)); err != nil {
+			t.Fatalf("%s empty pool apply: %v", strategy, err)
+		}
+		if request(userPort) {
+			t.Fatal("empty pool did not use BLOCK fallback", strategy)
+		}
+		if _, _, err := client.Balancer(context.Background(), "pool"); err != nil {
+			t.Fatal("pool diagnostics unsupported", strategy, err)
+		}
+	}
+	freedomSettings := map[string]any{"finalRules": []any{map[string]any{"action": "allow", "ip": []string{"127.0.0.1/32"}}}}
+	candidateConfig := map[string]any{"outbounds": []any{map[string]any{"tag": memberTag, "protocol": "freedom", "settings": freedomSettings}}}
+	candidate, err := restored.Compiler.compile(context.Background(), candidateConfig)
+	if err != nil || client.AddRaw(context.Background(), candidate.Outbound[0]) != nil {
+		t.Fatal("dynamic observer member failed")
+	}
+	observed := false
+	for deadline := time.Now().Add(5 * time.Second); time.Now().Before(deadline); {
+		health, _ := client.Observation(context.Background())
+		if health[memberTag] == "up" {
+			observed = true
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	if !observed {
+		t.Fatal("existing observatory did not detect newly added pool member")
+	}
+	for _, strategy := range []string{"random", "roundRobin", "leastPing", "leastLoad"} {
+		if _, _, err := restored.Ensure(context.Background(), source, policy(strategy)); err != nil {
+			t.Fatal("pool strategy apply", strategy, err)
+		}
+		if !request(userPort) {
+			t.Fatal("healthy pool member not selected", strategy)
+		}
+		view, err := restored.Snapshot(context.Background(), policy(strategy), source.Routing)
+		if err != nil || view.Outbounds[memberTag] == "" {
+			t.Fatal("effective view lost new balancer", strategy, err)
+		}
+	}
+	if err = client.Remove(context.Background(), memberTag); err != nil {
+		t.Fatal(err)
+	}
+	if request(userPort) {
+		t.Fatal("removed last member did not activate fallback")
+	}
+
+	// Adding/removing only a balancer must still replace the running router.
+	// Rule contents stay identical throughout this sequence.
+	var unchangedRules map[string]any
+	_ = json.Unmarshal(policy("leastLoad"), &unchangedRules)
+	unchangedRules["balancers"] = append(unchangedRules["balancers"].([]any), map[string]any{"tag": "extra-pool", "selector": []string{"NO_OBSERVE-extra-"}, "strategy": map[string]any{"type": "random"}, "fallbackTag": "BLOCK"})
+	withExtra, _ := json.Marshal(unchangedRules)
+	if _, _, err := restored.Ensure(context.Background(), source, withExtra); err != nil {
+		t.Fatal("balancer-only create failed", err)
+	}
+	if _, _, err := client.Balancer(context.Background(), "extra-pool"); err != nil {
+		t.Fatal("new pool was only reported but not installed", err)
+	}
+	if _, _, err := restored.Ensure(context.Background(), source, policy("leastLoad")); err != nil {
+		t.Fatal("balancer-only delete failed", err)
+	}
+	if _, _, err := client.Balancer(context.Background(), "extra-pool"); err == nil {
+		t.Fatal("deleted pool remains in runtime")
+	}
+
 }
