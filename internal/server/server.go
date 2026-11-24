@@ -5,6 +5,9 @@ import (
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/json"
+	"errors"
+	"github.com/Rowolfs/routing-node-agent/internal/model"
+	"io"
 	"net/http"
 	"strings"
 
@@ -18,7 +21,11 @@ type Source interface {
 
 func Handler(token string, source Source) http.Handler { return New(token, source, nil) }
 
-func New(token string, source Source, engine *reconcile.Engine) http.Handler {
+type Prober interface {
+	Probe(context.Context, model.ProbeRequest) (model.ProbeResult, error)
+}
+
+func New(token string, source Source, engine *reconcile.Engine, diagnostic ...Prober) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		respond(w, 200, map[string]string{"status": "ok", "mode": "reconciliation"})
@@ -44,6 +51,39 @@ func New(token string, source Source, engine *reconcile.Engine) http.Handler {
 				return
 			}
 			respond(w, 200, engine.Report())
+		})
+	}
+	if len(diagnostic) > 0 && diagnostic[0] != nil {
+		mux.HandleFunc("POST /v1/probes", func(w http.ResponseWriter, r *http.Request) {
+			want, got := sha256.Sum256([]byte(token)), sha256.Sum256([]byte(strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")))
+			if !strings.HasPrefix(r.Header.Get("Authorization"), "Bearer ") || subtle.ConstantTimeCompare(want[:], got[:]) != 1 {
+				respond(w, 401, map[string]string{"error": "unauthorized"})
+				return
+			}
+			decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 256*1024))
+			decoder.DisallowUnknownFields()
+			var body model.ProbeRequest
+			var tail any
+			if decoder.Decode(&body) != nil || decoder.Decode(&tail) != io.EOF {
+				respond(w, 400, map[string]string{"error": "invalid_probe_request"})
+				return
+			}
+			result, err := diagnostic[0].Probe(r.Context(), body)
+			if err != nil {
+				code := 503
+				if errors.Is(err, context.Canceled) {
+					code = 408
+				}
+				if err.Error() == "probe_busy" {
+					code = 409
+				}
+				if strings.HasPrefix(err.Error(), "invalid_") {
+					code = 400
+				}
+				respond(w, code, map[string]string{"error": err.Error()})
+				return
+			}
+			respond(w, 200, result)
 		})
 	}
 	return mux

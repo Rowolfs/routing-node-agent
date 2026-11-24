@@ -3,10 +3,12 @@ package main
 import (
 	"context"
 	"fmt"
+	"github.com/Rowolfs/routing-node-agent/internal/routecontrol"
 	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strings"
 	"syscall"
 	"time"
@@ -50,12 +52,39 @@ func main() {
 		slog.Error("agent_initialization_failed", "code", err.Error())
 		os.Exit(1)
 	}
+	compiler := routecontrol.Compiler{Binary: env("XRAY_COMPILER", "/opt/backyard/runtime/xray"), Assets: env("XRAY_ASSETS", "/opt/backyard/runtime"), WorkDir: filepath.Dir(env("STATE_FILE", "/var/lib/backyard/state.json"))}
+	if len(os.Args) == 2 && os.Args[1] == "preflight-routing" {
+		sourceData, err := source.RoutingSource(context.Background())
+		if err != nil {
+			slog.Error("routing_preflight_source_failed")
+			os.Exit(1)
+		}
+		plan, err := compiler.Build(context.Background(), sourceData, sourceData.Routing)
+		if err != nil {
+			slog.Error("routing_preflight_failed", "code", err.Error())
+			os.Exit(1)
+		}
+		fmt.Printf("routing preflight ok: rules=%d balancers=%d hash=%s\n", len(plan.Tags), len(plan.Balancers), plan.Hash)
+		return
+	}
+	recovery, err := xray.New(source.CredentialsFile)
+	if err != nil {
+		slog.Error("recovery_channel_failed")
+		os.Exit(1)
+	}
+	defer recovery.Close()
+	manager, err := routecontrol.New(compiler, runtime, recovery, filepath.Join(filepath.Dir(env("STATE_FILE", "/var/lib/backyard/state.json")), "routing.json"))
+	if err != nil {
+		slog.Error("routing_journal_failed")
+		os.Exit(1)
+	}
+	engine.SetController(manager)
 	poller, err := control.New(env("PANEL_URL", "http://127.0.0.1:18080"), token, os.Getenv("NODE_ID"), engine)
 	if err != nil {
 		slog.Error("control_plane_configuration_failed")
 		os.Exit(1)
 	}
-	srv := &http.Server{Addr: addr, Handler: server.New(token, source, engine), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 30 * time.Second}
+	srv := &http.Server{Addr: addr, Handler: server.New(token, source, engine, manager), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 35 * time.Second, IdleTimeout: 30 * time.Second}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 	go engine.Run(ctx)

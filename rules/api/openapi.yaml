@@ -149,6 +149,56 @@
           }
         }
       }
+    },
+    "/v1/probes": {
+      "post": {
+        "summary": "Probe selected Host on RunNode",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "outbound"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "http",
+                      "tcp"
+                    ]
+                  },
+                  "outbound": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Probe finished, including connectivity failures",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProbeResult"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Probe busy"
+          },
+          "503": {
+            "description": "Probe setup unavailable"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -753,6 +803,38 @@
           },
           "routing_hash": {
             "type": "string"
+          }
+        }
+      },
+      "ProbeResult": {
+        "type": "object",
+        "properties": {
+          "node_id": {
+            "type": "string"
+          },
+          "host_id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "checked_at": {
+            "type": "string"
+          },
+          "duration_ms": {
+            "type": "integer"
+          },
+          "http_status": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          },
+          "stale": {
+            "type": "boolean"
           }
         }
       }

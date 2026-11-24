@@ -14,6 +14,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -150,6 +151,17 @@ func (c Compiler) Build(ctx context.Context, source remnawave.RouteSource, owned
 	tags := []string{}
 	for i, item := range rules {
 		rule := item.(map[string]any)
+		for _, field := range []string{"domain", "sourceDomain"} {
+			if values, ok := rule[field].([]any); ok {
+				for _, value := range values {
+					if text, ok := value.(string); ok && strings.HasPrefix(text, "regexp:") {
+						if _, err := regexp.Compile(strings.TrimPrefix(text, "regexp:")); err != nil {
+							return Plan{}, errors.New("invalid_routing_regexp")
+						}
+					}
+				}
+			}
+		}
 		delete(rule, "ruleTag")
 		raw, _ := json.Marshal(rule)
 		tag := strings.Join([]string{"BYR", strconv.Itoa(i), digest(raw)[:16]}, "_")
@@ -168,6 +180,14 @@ func (c Compiler) Build(ctx context.Context, source remnawave.RouteSource, owned
 				name, ok := b["tag"].(string)
 				if !ok || name == "" || seenBalancers[name] {
 					return Plan{}, errors.New("invalid_routing_balancers")
+				}
+				if selectors, ok := b["selector"].([]any); ok {
+					for _, value := range selectors {
+						prefix, ok := value.(string)
+						if !ok || strings.HasPrefix(ProbePrefix, prefix) || strings.HasPrefix(BlockTag, prefix) {
+							return Plan{}, errors.New("probe_selector_conflict")
+						}
+					}
 				}
 				seenBalancers[name] = true
 				balances = append(balances, b)

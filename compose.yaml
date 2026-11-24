@@ -9,6 +9,9 @@ services:
     network_mode: host
     user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
     environment:
+      XRAY_COMPILER: /opt/backyard/runtime/xray
+      XRAY_ASSETS: /opt/backyard/runtime
+      SSL_CERT_FILE: /opt/backyard/runtime/ca-certificates.crt
       NODE_ID: "${NODE_ID:-}"
       PANEL_URL: "http://127.0.0.1:${PANEL_PORT:-18080}"
       STATE_FILE: /var/lib/backyard/state.json
@@ -18,10 +21,11 @@ services:
     volumes:
       - ${SECRETS_DIR:-./.secrets}:/run/secrets:ro
       - ${STATE_DIR:-./.state}:/var/lib/backyard
+      - ${RUNTIME_DIR:-./.runtime}:/opt/backyard/runtime:ro
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
-    mem_limit: 128m
+    mem_limit: 192m
     cpus: 0.50
     pids_limit: 64
     healthcheck:

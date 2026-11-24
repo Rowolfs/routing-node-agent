@@ -1,18 +1,15 @@
-# Служебный PROBE в существующем Xray
+# Автоматическая маршрутизация и probing
 
-Готовый фрагмент: examples/probe-profile-fragment.json. Это дополнения к Config Profile RunNode, а не полный профиль.
+Backend один раз импортирует routing работающей Node в зашифрованное desired state. Дальше эта копия — источник правил и балансировщиков; изменения business routing в Remnawave автоматически её не перезаписывают. Текущие системные API rules Node сохраняются отдельно при каждом применении. Обычные пользовательские inbounds остаются под управлением Remnawave.
 
-1. Объект BACKYARD_PROBE_SOCKS добавить в существующий inbounds. Он слушает только 127.0.0.1:18082, UDP и sniffing отключены.
-2. PROBE_BLOCK добавить в КОНЕЦ существующего outbounds: первый outbound/default не менять.
-3. Правило BACKYARD_PROBE_SOCKS → PROBE поставить ПЕРВЫМ в routing.rules, перед domain/IP/default правилами.
-4. PROBE добавить в существующий routing.balancers. Остальные балансировщики и rules сохранить. Observatory и API services для этого фрагмента не меняются.
+Agent через gRPC добавляет loopback SOCKS BACKYARD_PROBE_SOCKS на 127.0.0.1:18082, blackhole PROBE_BLOCK и служебный random-балансировщик PROBE с selector PROBE-BYR-. PROBE rule располагается перед пользовательскими rules, после защищённых API rules. Ручные дополнения Config Profile не требуются. PROBE скрыт из групп обычных назначений.
 
-PROBE-BYR- — зарезервированный prefix временных диагностических outbound. Он не совпадает с FOREIGN и DIRECT selectors текущего стенда. fallbackTag направляет пустой PROBE в отдельный blackhole и исключает случайный успех через default FOREIGN/DIRECT. Сам PROBE не использовать для обычных назначений. Стратегия random позволяет проверять Host без зависимости от результата существующего observatory/leastPing.
+Полная замена rules/balancers через AddRule shouldAppend=false не транзакционна. Перед применением агент компилирует конфигурацию, сохраняет последнюю рабочую версию и открывает независимое recovery-соединение. При ошибке восстанавливает последнюю рабочую маршрутизацию. domainStrategy остаётся bootstrap-значением: этот RPC его не меняет.
 
-Постоянный VLESS outbound, Bridge UUID и параметры Foreign Host в этот фрагмент не записываются. Будущий Probe Agent добавит ровно один временный outbound с уникальным PROBE-BYR-tag и удалит его по завершении. Проверки одной RunNode сериализуются; перед запросом проверяется единственность кандидата, а очистка и восстановление после сбоев должны учитывать ownership. Рабочие outbound и пользовательские rules не меняются в процессе проверки.
+Proxy GET добавляет ровно один временный VLESS outbound выбранного Host с Bridge UUID, проверяет выбор маршрута и обращается к https://www.gstatic.com/generate_204 через служебный SOCKS. Успех — HTTP 204; прямого fallback нет. Проверки сериализованы. После проверки outbound удаляется; ownership-журнал позволяет убрать его после сбоя процесса. TCP ping отдельно измеряет прямое TCP-соединение RunNode с адресом и портом Host, без проверки VLESS/TLS/UUID.
 
-Proxy GET будет идти с RunNode через этот SOCKS → выбранный Host → https://www.gstatic.com/generate_204, успех HTTP 204. TCP ping — отдельное прямое TCP-подключение RunNode к адресу:порту Host. Эти кнопки ещё не реализованы/не развёрнуты данным изменением; здесь подготовлена и проверена конфигурационная предпосылка.
+Результаты содержат время, длительность, HTTP status и безопасный код ошибки. Они устаревают через 10 минут, при смене параметров Host/Bridge или недоступности агента. Проверки не изменяют назначения и несохранённый черновик панели.
 
-Проверка: XRAY_TEST_BINARY=/path/to/installed/xray go test -race ./internal/xray -run TestNativeProbeProfileIsIsolatedAndFailsClosed -count=1. На локальной копии бинарника Remnawave Node 2.8.0 / Xray 26.6.27 прошли HTTP 204 через динамический outbound, блокировка до Add и после Remove, сохранение обычного маршрута. В тесте используются loopback HTTP target и синтетический freedom outbound только для доказательства маршрутизации. Рабочий сервер/profile не изменён, дополнительный Xray туда не установлен. Применение профиля в Remnawave может штатно перезапустить/перезагрузить ядро; это одноразовая подготовка, не действие кнопки probing.
+Перед запуском агента выполнить scripts/export-probe-runtime.sh remnawave-node .runtime. Скрипт экспортирует установленный Xray, geodata и CA bundle. Агент запускает этот бинарник только как краткоживущий конвертер xray convert pb; второй Xray-сервер не запускается. После обновления Remnawave Node повторить экспорт. preflight-routing проверяет компиляцию без изменения работающего Xray.
 
-Первичный контракт fallback: https://github.com/XTLS/Xray-core/blob/v26.6.27/app/router/balancing.go .
+Нативная проверка: XRAY_TEST_BINARY=/path/to/xray go test -race ./internal/routecontrol -count=1. Она проверяет автоматическую подготовку, реальный VLESS TLS Proxy GET, отсутствие прямого fallback, удаление временного outbound, rollback и восстановление после рестарта.

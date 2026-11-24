@@ -19,4 +19,4 @@ C4Container
 
 Подготовка будущего probing без второго рабочего Xray: [служебный профиль](c4-component-probe-profile.md). Фрагмент проверен локально и ещё не применён к рабочему профилю.
 
-Контроллер routecontrol компилирует owned routing установленным Xray convert pb, сохраняет API route, создаёт PROBE_BLOCK/SOCKS через gRPC и проверяет ruleTag inventory. Служебный профиль вручную не требуется после включения контроллера. БД становится источником routing; подключение к Backend/UI выполняется следующим этапом.
+Контроллер routecontrol компилирует owned routing установленным Xray convert pb, сохраняет API route, создаёт PROBE_BLOCK/SOCKS через gRPC и проверяет ruleTag inventory. Служебный профиль вручную не требуется после включения контроллера. БД становится источником routing; Backend автоматически импортирует routing один раз; UI запускает TCP ping и Proxy GET, сохраняя публичный результат в PostgreSQL.

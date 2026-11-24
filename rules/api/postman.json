@@ -5,7 +5,7 @@
             "description": "",
             "item": [
                 {
-                    "id": "25c68c8b-e6aa-4d7b-8b1b-a8eb4837c9bd",
+                    "id": "21e25250-b69c-4633-9885-4c1bab1d5cc9",
                     "name": "health",
                     "request": {
                         "name": "health",
@@ -32,7 +32,7 @@
                     },
                     "response": [
                         {
-                            "id": "69d2de9b-9f04-4608-b0fa-6fb58e04bdb7",
+                            "id": "cb847955-f1da-43f2-a26e-7beac6f948bf",
                             "name": "Process is serving; does not verify Xray or config access",
                             "originalRequest": {
                                 "url": {
@@ -83,7 +83,7 @@
                     "description": "",
                     "item": [
                         {
-                            "id": "51d1557e-f4ca-461f-8385-3c3411039b4b",
+                            "id": "28daf827-4c87-4975-845a-218dc12d5ec1",
                             "name": "discovery",
                             "request": {
                                 "name": "discovery",
@@ -119,7 +119,7 @@
                             },
                             "response": [
                                 {
-                                    "id": "c1d13b0c-f8e2-4a6d-a1fd-5b5bae285012",
+                                    "id": "f45fe7c0-a507-4bb6-8cf8-89fa41e43e4a",
                                     "name": "Allowlisted base config summary",
                                     "originalRequest": {
                                         "url": {
@@ -158,12 +158,12 @@
                                             "value": "application/json"
                                         }
                                     ],
-                                    "body": "{\n  \"source\": \"<string>\",\n  \"observed_at\": \"<dateTime>\",\n  \"routing_hash\": \"432c4a168a71ef4274619c85a6bd32942f0a7f70ec6822a26a10d655b0f376b7\",\n  \"balancers\": [\n    {\n      \"tag\": \"<string>\",\n      \"selector\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"strategy\": {\n        \"type\": \"<string>\"\n      }\n    },\n    {\n      \"tag\": \"<string>\",\n      \"selector\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"strategy\": {\n        \"type\": \"<string>\"\n      }\n    }\n  ],\n  \"outbound_tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"api_services\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"observatory_selectors\": [\n    \"<string>\",\n    \"<string>\"\n  ]\n}",
+                                    "body": "{\n  \"source\": \"<string>\",\n  \"observed_at\": \"<dateTime>\",\n  \"routing_hash\": \"e8c1f93395e3a4cb6003a631fb249fefa70d8e6b9a1ba8b8142d024c28b3732e\",\n  \"balancers\": [\n    {\n      \"tag\": \"<string>\",\n      \"selector\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"strategy\": {\n        \"type\": \"<string>\"\n      }\n    },\n    {\n      \"tag\": \"<string>\",\n      \"selector\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"strategy\": {\n        \"type\": \"<string>\"\n      }\n    }\n  ],\n  \"outbound_tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"api_services\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"observatory_selectors\": [\n    \"<string>\",\n    \"<string>\"\n  ]\n}",
                                     "cookie": [],
                                     "_postman_previewlanguage": "json"
                                 },
                                 {
-                                    "id": "bdc96556-3e84-4c96-9078-9af079af7a71",
+                                    "id": "d6192cd5-4213-4d0b-9fbc-ebf055a4e5c6",
                                     "name": "Missing or invalid credentials",
                                     "originalRequest": {
                                         "url": {
@@ -207,7 +207,7 @@
                                     "_postman_previewlanguage": "json"
                                 },
                                 {
-                                    "id": "018effa8-e452-4485-b9a1-7021d973da44",
+                                    "id": "8418d00c-7fda-42e3-9929-d756e841163b",
                                     "name": "Configuration source unavailable",
                                     "originalRequest": {
                                         "url": {
@@ -263,7 +263,7 @@
                     "description": "",
                     "item": [
                         {
-                            "id": "3f2a1ab5-9dcd-4be9-8243-d92dc6cc8ed7",
+                            "id": "21979b95-f9ab-433e-abb6-f05664ea9386",
                             "name": "runtime Report",
                             "request": {
                                 "name": "runtime Report",
@@ -299,7 +299,7 @@
                             },
                             "response": [
                                 {
-                                    "id": "615650ca-a346-4782-8bce-87a86fdb8e79",
+                                    "id": "1d8a8809-65f5-4d2a-af76-86f7d260ed7e",
                                     "name": "Success",
                                     "originalRequest": {
                                         "url": {
@@ -338,12 +338,12 @@
                                             "value": "application/json"
                                         }
                                     ],
-                                    "body": "{\n  \"node_id\": \"<uuid>\",\n  \"revision\": \"<long>\",\n  \"observed_at\": \"<dateTime>\",\n  \"grpc_ready\": \"<boolean>\",\n  \"results\": [\n    {\n      \"id\": \"<uuid>\",\n      \"tag\": \"<string>\",\n      \"hash\": \"<string>\",\n      \"status\": \"error\",\n      \"error\": \"<string>\",\n      \"health\": \"unknown\"\n    },\n    {\n      \"id\": \"<uuid>\",\n      \"tag\": \"<string>\",\n      \"hash\": \"<string>\",\n      \"status\": \"applied\",\n      \"error\": \"<string>\",\n      \"health\": \"unknown\"\n    }\n  ],\n  \"managed_tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"balancers\": [\n    {\n      \"tag\": \"<string>\",\n      \"selector\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"strategy\": \"<string>\",\n      \"selected\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"override\": \"<string>\"\n    },\n    {\n      \"tag\": \"<string>\",\n      \"selector\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"strategy\": \"<string>\",\n      \"selected\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"override\": \"<string>\"\n    }\n  ],\n  \"xray_uptime\": \"<integer>\",\n  \"base_hash\": \"<string>\",\n  \"error\": \"<string>\",\n  \"events\": [\n    {\n      \"at\": \"<dateTime>\",\n      \"assignment_id\": \"<string>\",\n      \"operation\": \"<string>\",\n      \"outcome\": \"<string>\"\n    },\n    {\n      \"at\": \"<dateTime>\",\n      \"assignment_id\": \"<string>\",\n      \"operation\": \"<string>\",\n      \"outcome\": \"<string>\"\n    }\n  ],\n  \"runtime_tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"observatory_selectors\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"routing_ready\": \"<boolean>\",\n  \"probe_ready\": \"<boolean>\",\n  \"routing_hash\": \"<string>\"\n}",
+                                    "body": "{\n  \"node_id\": \"<uuid>\",\n  \"revision\": \"<long>\",\n  \"observed_at\": \"<dateTime>\",\n  \"grpc_ready\": \"<boolean>\",\n  \"results\": [\n    {\n      \"id\": \"<uuid>\",\n      \"tag\": \"<string>\",\n      \"hash\": \"<string>\",\n      \"status\": \"error\",\n      \"error\": \"<string>\",\n      \"health\": \"up\"\n    },\n    {\n      \"id\": \"<uuid>\",\n      \"tag\": \"<string>\",\n      \"hash\": \"<string>\",\n      \"status\": \"error\",\n      \"error\": \"<string>\",\n      \"health\": \"selected\"\n    }\n  ],\n  \"managed_tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"balancers\": [\n    {\n      \"tag\": \"<string>\",\n      \"selector\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"strategy\": \"<string>\",\n      \"selected\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"override\": \"<string>\"\n    },\n    {\n      \"tag\": \"<string>\",\n      \"selector\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"strategy\": \"<string>\",\n      \"selected\": [\n        \"<string>\",\n        \"<string>\"\n      ],\n      \"override\": \"<string>\"\n    }\n  ],\n  \"xray_uptime\": \"<integer>\",\n  \"base_hash\": \"<string>\",\n  \"error\": \"<string>\",\n  \"events\": [\n    {\n      \"at\": \"<dateTime>\",\n      \"assignment_id\": \"<string>\",\n      \"operation\": \"<string>\",\n      \"outcome\": \"<string>\"\n    },\n    {\n      \"at\": \"<dateTime>\",\n      \"assignment_id\": \"<string>\",\n      \"operation\": \"<string>\",\n      \"outcome\": \"<string>\"\n    }\n  ],\n  \"runtime_tags\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"observatory_selectors\": [\n    \"<string>\",\n    \"<string>\"\n  ],\n  \"routing_ready\": \"<boolean>\",\n  \"probe_ready\": \"<boolean>\",\n  \"routing_hash\": \"<string>\"\n}",
                                     "cookie": [],
                                     "_postman_previewlanguage": "json"
                                 },
                                 {
-                                    "id": "42ee9eb9-d20c-4e46-ae76-fda827c44847",
+                                    "id": "146b2f6c-2d45-48e6-9e8d-1532b2f56bd1",
                                     "name": "Invalid request",
                                     "originalRequest": {
                                         "url": {
@@ -387,7 +387,7 @@
                                     "_postman_previewlanguage": "json"
                                 },
                                 {
-                                    "id": "f29760c3-f23d-4d28-830b-f4581036eac4",
+                                    "id": "f3ff4871-9dac-4ba6-bed5-251b3400c62c",
                                     "name": "Unauthorized",
                                     "originalRequest": {
                                         "url": {
@@ -431,7 +431,7 @@
                                     "_postman_previewlanguage": "json"
                                 },
                                 {
-                                    "id": "3548e291-0051-44d1-b1cc-ffefd8916a70",
+                                    "id": "84896faa-30fa-404c-8061-5182adb31d75",
                                     "name": "State conflict / agent not ready",
                                     "originalRequest": {
                                         "url": {
@@ -475,7 +475,7 @@
                                     "_postman_previewlanguage": "json"
                                 },
                                 {
-                                    "id": "524124c3-2a3c-4aa3-a690-b4fec8157040",
+                                    "id": "a2f5c4b8-f114-4df3-a150-1935d18f54e0",
                                     "name": "Dependency unavailable",
                                     "originalRequest": {
                                         "url": {
@@ -525,6 +525,186 @@
                             }
                         }
                     ]
+                },
+                {
+                    "name": "probes",
+                    "description": "",
+                    "item": [
+                        {
+                            "id": "3ce3e01c-2349-4736-9403-1757779273c3",
+                            "name": "Probe selected Host on RunNode",
+                            "request": {
+                                "name": "Probe selected Host on RunNode",
+                                "description": {},
+                                "url": {
+                                    "path": [
+                                        "v1",
+                                        "probes"
+                                    ],
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "query": [],
+                                    "variable": []
+                                },
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "method": "POST",
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n  \"kind\": \"tcp\",\n  \"outbound\": {\n    \"key_0\": 757.1885937469691,\n    \"key_1\": false\n  }\n}",
+                                    "options": {
+                                        "raw": {
+                                            "headerFamily": "json",
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "auth": null
+                            },
+                            "response": [
+                                {
+                                    "id": "3bbda494-dc7b-4973-b745-10f8f79bda9a",
+                                    "name": "Probe finished, including connectivity failures",
+                                    "originalRequest": {
+                                        "url": {
+                                            "path": [
+                                                "v1",
+                                                "probes"
+                                            ],
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "query": [],
+                                            "variable": []
+                                        },
+                                        "header": [
+                                            {
+                                                "key": "Content-Type",
+                                                "value": "application/json"
+                                            },
+                                            {
+                                                "key": "Accept",
+                                                "value": "application/json"
+                                            }
+                                        ],
+                                        "method": "POST",
+                                        "body": {
+                                            "mode": "raw",
+                                            "raw": "{\n  \"kind\": \"tcp\",\n  \"outbound\": {\n    \"key_0\": 757.1885937469691,\n    \"key_1\": false\n  }\n}",
+                                            "options": {
+                                                "raw": {
+                                                    "headerFamily": "json",
+                                                    "language": "json"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "status": "OK",
+                                    "code": 200,
+                                    "header": [
+                                        {
+                                            "key": "Content-Type",
+                                            "value": "application/json"
+                                        }
+                                    ],
+                                    "body": "{\n  \"node_id\": \"<string>\",\n  \"host_id\": \"<string>\",\n  \"kind\": \"<string>\",\n  \"status\": \"<string>\",\n  \"checked_at\": \"<string>\",\n  \"duration_ms\": \"<integer>\",\n  \"http_status\": \"<integer>\",\n  \"error\": \"<string>\",\n  \"stale\": \"<boolean>\"\n}",
+                                    "cookie": [],
+                                    "_postman_previewlanguage": "json"
+                                },
+                                {
+                                    "id": "de8d9b35-f021-4270-8ce0-362cb1c87c4a",
+                                    "name": "Probe busy",
+                                    "originalRequest": {
+                                        "url": {
+                                            "path": [
+                                                "v1",
+                                                "probes"
+                                            ],
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "query": [],
+                                            "variable": []
+                                        },
+                                        "header": [
+                                            {
+                                                "key": "Content-Type",
+                                                "value": "application/json"
+                                            }
+                                        ],
+                                        "method": "POST",
+                                        "body": {
+                                            "mode": "raw",
+                                            "raw": "{\n  \"kind\": \"tcp\",\n  \"outbound\": {\n    \"key_0\": 757.1885937469691,\n    \"key_1\": false\n  }\n}",
+                                            "options": {
+                                                "raw": {
+                                                    "headerFamily": "json",
+                                                    "language": "json"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "status": "Conflict",
+                                    "code": 409,
+                                    "header": [],
+                                    "cookie": [],
+                                    "_postman_previewlanguage": "text"
+                                },
+                                {
+                                    "id": "94951ee2-5942-48ef-a721-eb94d31c58df",
+                                    "name": "Probe setup unavailable",
+                                    "originalRequest": {
+                                        "url": {
+                                            "path": [
+                                                "v1",
+                                                "probes"
+                                            ],
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "query": [],
+                                            "variable": []
+                                        },
+                                        "header": [
+                                            {
+                                                "key": "Content-Type",
+                                                "value": "application/json"
+                                            }
+                                        ],
+                                        "method": "POST",
+                                        "body": {
+                                            "mode": "raw",
+                                            "raw": "{\n  \"kind\": \"tcp\",\n  \"outbound\": {\n    \"key_0\": 757.1885937469691,\n    \"key_1\": false\n  }\n}",
+                                            "options": {
+                                                "raw": {
+                                                    "headerFamily": "json",
+                                                    "language": "json"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "status": "Service Unavailable",
+                                    "code": 503,
+                                    "header": [],
+                                    "cookie": [],
+                                    "_postman_previewlanguage": "text"
+                                }
+                            ],
+                            "event": [],
+                            "protocolProfileBehavior": {
+                                "disableBodyPruning": true
+                            }
+                        }
+                    ]
                 }
             ]
         }
@@ -537,7 +717,7 @@
         }
     ],
     "info": {
-        "_postman_id": "7c365261-17ac-4fd0-97a6-ff3be67b14b0",
+        "_postman_id": "49314e12-87b7-4071-9b1e-d85d2897e138",
         "name": "Routing Agent diagnostic API",
         "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
         "description": {

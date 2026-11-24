@@ -10,6 +10,7 @@ Backend: https://github.com/Rowolfs/routing-panel
 cp .env.example .env
 # Установить NODE_ID из Remnawave Nodes API — это UUID ноды, не пользователя.
 sh scripts/export-remnawave-credentials.sh .secrets remnawave-node
+sh scripts/export-probe-runtime.sh remnawave-node .runtime
 docker compose up -d --build --wait
 ```
 
@@ -27,7 +28,7 @@ Runtime credentials читаются из `/run/s6/container_environment` вну
 - После Add сверяется runtime hash. Неоднозначный ответ RPC не приводит к слепому rollback: сначала проверяется реальный inventory.
 - Remove допускается только для journaled тега с совпадающим runtime hash. Теги статического профиля и неизвестные outbound защищены.
 - Без Backend продолжает действовать последняя принятая ревизия. После рестарта Xray outbound восстанавливаются из журнала. Потеря журнала требует ручной сверки; агент не присваивает себе неизвестные теги.
-- Изменение selectors блокирует небезопасное назначение и снимает принадлежащий Backyard outbound; исправление профиля позволяет восстановление.
+- Изменение selectors блокирует небезопасное назначение и снимает принадлежащий Backyard outbound; исправление desired routing позволяет восстановление.
 
 Журнал содержит VLESS credential: каталог `.state` — 0700, файл — 0600. Не удаляйте и не коммитьте его. Сохраняйте в защищённом backup вместе с operational ownership.
 
@@ -58,3 +59,5 @@ Native integration использует установленный бинарн�
 XHTTP extra: padding/obfs, session ID, sequence/uplink placement, размеры и интервалы POST, xmux передаются через native gRPC. Пользовательский JSON-шаблон Host (xrayJsonTemplateUuid) остаётся неподдерживаемым. Отдельный downloadSettings требует собственного stream-контракта и отклоняется явно. Обновление выполнять в порядке Agent → Backend. Подробности: rules/api/xhttp.md.
 
 Подготовка probing через существующий Xray: [служебный SOCKS и PROBE-балансировщик](docs/probe-profile.md), [JSON-фрагмент](docs/examples/probe-profile-fragment.json). Это подготовленный профиль; кнопки probing ещё не входят в текущий релиз.
+
+Автоматическая маршрутизация и проверки Host: [контракт и эксплуатация](rules/api/probing.md).
