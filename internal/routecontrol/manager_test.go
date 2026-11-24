@@ -150,6 +150,13 @@ func TestNativeOwnedRoutingBootstrapAndRecovery(t *testing.T) {
 	if request(ProbePort) || hits.Load() != before {
 		t.Fatal("empty probe fell through to normal routing")
 	}
+	view, viewErr := manager.Snapshot(context.Background(), source.Routing, source.Routing)
+	if viewErr != nil || !json.Valid(view.Routing) || view.Inbounds[InboundTag] == "" || view.Outbounds[BlockTag] == "" {
+		t.Fatalf("verified runtime view unavailable: %v", viewErr)
+	}
+	if _, err := manager.Snapshot(context.Background(), json.RawMessage(`{"rules":[]}`), source.Routing); err == nil {
+		t.Fatal("unapplied routing shown as effective")
+	}
 	oldTags, _ := client.Rules(context.Background())
 	if _, _, err = manager.Ensure(context.Background(), source, json.RawMessage(`{"rules":[{"type":"field","domain":["regexp:["],"outboundTag":"MAIN"}]}`)); err == nil {
 		t.Fatal("invalid routing accepted")

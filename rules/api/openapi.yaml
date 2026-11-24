@@ -224,6 +224,33 @@
           }
         }
       }
+    },
+    "/v1/config/effective": {
+      "get": {
+        "summary": "Read reconstructed effective configuration with verified managed outbounds",
+        "description": "Diagnostic reconstruction from Node base JSON and verified managed overlay; not an atomic runtime dump. Requires authentication; credentials are included. Never cached or logged.",
+        "responses": {
+          "200": {
+            "description": "Reconstructed config and completeness metadata; Cache-Control: no-store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EffectiveConfig"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "503": {
+            "description": "Effective policy or service handlers not verified"
+          },
+          "409": {
+            "description": "Config busy during reconciliation or probing"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -860,6 +887,71 @@
           },
           "stale": {
             "type": "boolean"
+          }
+        }
+      },
+      "EffectiveConfig": {
+        "type": "object",
+        "required": [
+          "config",
+          "node_id",
+          "revision",
+          "observed_at",
+          "managed_tags",
+          "pending_tags"
+        ],
+        "properties": {
+          "config": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "node_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "balancer_overrides": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "managed_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "pending_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unrepresented_outbounds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unrepresented_inbounds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "omitted_base_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }

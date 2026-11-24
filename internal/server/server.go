@@ -64,6 +64,23 @@ func New(token string, source Source, engine *reconcile.Engine, diagnostic ...Pr
 		respond(w, 200, raw)
 	})
 	if engine != nil {
+		mux.HandleFunc("GET /v1/config/effective", func(w http.ResponseWriter, r *http.Request) {
+			want, got := sha256.Sum256([]byte(token)), sha256.Sum256([]byte(strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")))
+			if !strings.HasPrefix(r.Header.Get("Authorization"), "Bearer ") || subtle.ConstantTimeCompare(want[:], got[:]) != 1 {
+				respond(w, 401, map[string]string{"error": "unauthorized"})
+				return
+			}
+			result, err := engine.Effective(r.Context())
+			if err != nil {
+				code := 503
+				if err.Error() == "config_busy" {
+					code = 409
+				}
+				respond(w, code, map[string]string{"error": err.Error()})
+				return
+			}
+			respond(w, 200, result)
+		})
 		mux.HandleFunc("GET /v1/runtime", func(w http.ResponseWriter, r *http.Request) {
 			want, got := sha256.Sum256([]byte(token)), sha256.Sum256([]byte(strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")))
 			if !strings.HasPrefix(r.Header.Get("Authorization"), "Bearer ") || subtle.ConstantTimeCompare(want[:], got[:]) != 1 {

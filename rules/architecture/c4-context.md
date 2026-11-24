@@ -20,3 +20,5 @@ C4Context
 Контроллер routecontrol компилирует owned routing установленным Xray convert pb, сохраняет API route, создаёт PROBE_BLOCK/SOCKS через gRPC и проверяет ruleTag inventory. Служебный профиль вручную не требуется после включения контроллера. БД становится источником routing; Backend автоматически импортирует routing один раз; UI запускает TCP ping и Proxy GET, сохраняя публичный результат в PostgreSQL.
 
 Администратор может явно запросить raw base JSON Node через Backend → Agent → локальный get-config. Этот путь возвращает конфиденциальный документ без хранения/кэширования; обычные отчёты остаются без credentials.
+
+Рабочий вид конфигурации: Backend запрашивает у Agent диагностическую сборку base JSON Node + применённый routing + ownership outbound, сверенные с gRPC inventory. Pending и непредставленные компоненты показываются отдельно; snapshot не изменяет состояние.

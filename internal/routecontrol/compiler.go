@@ -202,7 +202,7 @@ func (c Compiler) Build(ctx context.Context, source remnawave.RouteSource, owned
 		Balancers []remnawave.Balancer `json:"balancers"`
 	}
 	_ = json.Unmarshal(raw, &list)
-	config := map[string]any{"routing": route, "inbounds": []any{map[string]any{"tag": InboundTag, "listen": "127.0.0.1", "port": ProbePort, "protocol": "socks", "settings": map[string]any{"auth": "noauth", "udp": false}, "sniffing": map[string]any{"enabled": false}}}, "outbounds": []any{map[string]any{"tag": BlockTag, "protocol": "blackhole"}}}
+	config := map[string]any{"routing": route, "inbounds": []any{ProbeInboundJSON()}, "outbounds": []any{ProbeBlockJSON()}}
 	compiled, err := c.compile(ctx, config)
 	if err != nil {
 		return Plan{}, err
