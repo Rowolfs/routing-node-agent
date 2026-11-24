@@ -43,6 +43,26 @@ func New(token string, source Source, engine *reconcile.Engine, diagnostic ...Pr
 		}
 		respond(w, 200, s)
 	})
+	mux.HandleFunc("GET /v1/config/raw", func(w http.ResponseWriter, r *http.Request) {
+		want, got := sha256.Sum256([]byte(token)), sha256.Sum256([]byte(strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")))
+		if !strings.HasPrefix(r.Header.Get("Authorization"), "Bearer ") || subtle.ConstantTimeCompare(want[:], got[:]) != 1 {
+			respond(w, 401, map[string]string{"error": "unauthorized"})
+			return
+		}
+		reader, ok := source.(interface {
+			RawConfig(context.Context) (json.RawMessage, error)
+		})
+		if !ok {
+			respond(w, 503, map[string]string{"error": "raw_config_unavailable"})
+			return
+		}
+		raw, err := reader.RawConfig(r.Context())
+		if err != nil {
+			respond(w, 503, map[string]string{"error": "raw_config_unavailable"})
+			return
+		}
+		respond(w, 200, raw)
+	})
 	if engine != nil {
 		mux.HandleFunc("GET /v1/runtime", func(w http.ResponseWriter, r *http.Request) {
 			want, got := sha256.Sum256([]byte(token)), sha256.Sum256([]byte(strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")))

@@ -199,6 +199,31 @@
           }
         }
       }
+    },
+    "/v1/config/raw": {
+      "get": {
+        "summary": "Read raw base Xray config from Remnawave Node, including credentials",
+        "description": "Explicit admin diagnostic read. Not stored, logged or cached. Runtime gRPC changes are absent.",
+        "responses": {
+          "200": {
+            "description": "Raw base JSON, Cache-Control: no-store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "503": {
+            "description": "Configuration unavailable"
+          }
+        }
+      }
     }
   },
   "components": {

@@ -156,3 +156,17 @@ func (c Client) RoutingSource(ctx context.Context) (RouteSource, error) {
 	}
 	return RouteSource{Snapshot: snapshot, Routing: raw.Routing, APITag: raw.API.Tag, DirectAPI: raw.API.Listen != ""}, nil
 }
+
+// RawConfig returns the base configuration held by Remnawave Node. It includes
+// credentials and must only be served through the authenticated admin path.
+// Runtime gRPC changes are not reflected in this document.
+func (c Client) RawConfig(ctx context.Context) (json.RawMessage, error) {
+	raw, err := c.readConfig(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if !json.Valid(raw) {
+		return nil, errors.New("invalid_base_config")
+	}
+	return json.RawMessage(raw), nil
+}
