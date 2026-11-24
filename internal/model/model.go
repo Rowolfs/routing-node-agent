@@ -38,9 +38,10 @@ type Assignment struct {
 	Outbound Outbound `json:"outbound"`
 }
 type Desired struct {
-	NodeID      string       `json:"node_id"`
-	Revision    int64        `json:"revision"`
-	Assignments []Assignment `json:"assignments"`
+	NodeID      string          `json:"node_id"`
+	Revision    int64           `json:"revision"`
+	Assignments []Assignment    `json:"assignments"`
+	Routing     json.RawMessage `json:"routing,omitempty"`
 }
 type Result struct {
 	ID     string `json:"id"`
@@ -64,6 +65,9 @@ type Balancer struct {
 	Override string   `json:"override,omitempty"`
 }
 type Report struct {
+	RoutingReady         bool       `json:"routing_ready"`
+	RoutingHash          string     `json:"routing_hash,omitempty"`
+	ProbeReady           bool       `json:"probe_ready"`
 	NodeID               string     `json:"node_id"`
 	Revision             int64      `json:"revision"`
 	ObservedAt           time.Time  `json:"observed_at"`

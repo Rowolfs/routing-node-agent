@@ -7,3 +7,5 @@ bin/
 backups/
 *.dump
 *.tar.gz
+
+.runtime/

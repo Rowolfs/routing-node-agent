@@ -47,6 +47,27 @@ func (p *Poller) Once(ctx context.Context) error {
 	if json.Unmarshal(b, &desired) != nil {
 		return errors.New("invalid_desired_response")
 	}
+	if len(desired.Routing) == 0 {
+		seed, seedErr := p.Engine.RoutingSeed(ctx)
+		if seedErr != nil {
+			return errors.New("routing_seed_unavailable")
+		}
+		if len(seed) > 0 {
+			request, _ := http.NewRequestWithContext(ctx, "POST", p.URL+"/agent/v1/nodes/"+p.NodeID+"/routing/bootstrap", bytes.NewReader(seed))
+			request.Header.Set("Authorization", "Bearer "+p.Token)
+			request.Header.Set("Content-Type", "application/json")
+			reply, err := p.client.Do(request)
+			if err != nil {
+				return errors.New("routing_bootstrap_unavailable")
+			}
+			io.Copy(io.Discard, io.LimitReader(reply.Body, 4096))
+			reply.Body.Close()
+			if reply.StatusCode != 200 {
+				return errors.New("routing_bootstrap_failed")
+			}
+			return nil
+		}
+	}
 	acceptErr := p.Engine.Accept(desired)
 	// Report last successfully observed revision, not the revision just accepted.
 	// A newer desired revision is acknowledged only after reconciliation.

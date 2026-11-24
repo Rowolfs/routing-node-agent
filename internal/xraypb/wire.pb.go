@@ -1758,6 +1758,534 @@ func (x *OutboundStatus) GetLastTryTime() int64 {
 	return 0
 }
 
+type Inbound struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Tag              string                 `protobuf:"bytes,1,opt,name=tag,proto3" json:"tag,omitempty"`
+	ReceiverSettings *Typed                 `protobuf:"bytes,2,opt,name=receiver_settings,json=receiverSettings,proto3" json:"receiver_settings,omitempty"`
+	ProxySettings    *Typed                 `protobuf:"bytes,3,opt,name=proxy_settings,json=proxySettings,proto3" json:"proxy_settings,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *Inbound) Reset() {
+	*x = Inbound{}
+	mi := &file_internal_xraypb_wire_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Inbound) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Inbound) ProtoMessage() {}
+
+func (x *Inbound) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_xraypb_wire_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Inbound.ProtoReflect.Descriptor instead.
+func (*Inbound) Descriptor() ([]byte, []int) {
+	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *Inbound) GetTag() string {
+	if x != nil {
+		return x.Tag
+	}
+	return ""
+}
+
+func (x *Inbound) GetReceiverSettings() *Typed {
+	if x != nil {
+		return x.ReceiverSettings
+	}
+	return nil
+}
+
+func (x *Inbound) GetProxySettings() *Typed {
+	if x != nil {
+		return x.ProxySettings
+	}
+	return nil
+}
+
+type AddInboundRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Inbound       *Inbound               `protobuf:"bytes,1,opt,name=inbound,proto3" json:"inbound,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddInboundRequest) Reset() {
+	*x = AddInboundRequest{}
+	mi := &file_internal_xraypb_wire_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddInboundRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddInboundRequest) ProtoMessage() {}
+
+func (x *AddInboundRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_xraypb_wire_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddInboundRequest.ProtoReflect.Descriptor instead.
+func (*AddInboundRequest) Descriptor() ([]byte, []int) {
+	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *AddInboundRequest) GetInbound() *Inbound {
+	if x != nil {
+		return x.Inbound
+	}
+	return nil
+}
+
+type InboundList struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Inbounds      []*Inbound             `protobuf:"bytes,1,rep,name=inbounds,proto3" json:"inbounds,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InboundList) Reset() {
+	*x = InboundList{}
+	mi := &file_internal_xraypb_wire_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InboundList) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InboundList) ProtoMessage() {}
+
+func (x *InboundList) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_xraypb_wire_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InboundList.ProtoReflect.Descriptor instead.
+func (*InboundList) Descriptor() ([]byte, []int) {
+	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *InboundList) GetInbounds() []*Inbound {
+	if x != nil {
+		return x.Inbounds
+	}
+	return nil
+}
+
+type CoreConfig struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Inbound       []*Inbound             `protobuf:"bytes,1,rep,name=inbound,proto3" json:"inbound,omitempty"`
+	Outbound      []*Outbound            `protobuf:"bytes,2,rep,name=outbound,proto3" json:"outbound,omitempty"`
+	App           []*Typed               `protobuf:"bytes,4,rep,name=app,proto3" json:"app,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CoreConfig) Reset() {
+	*x = CoreConfig{}
+	mi := &file_internal_xraypb_wire_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CoreConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CoreConfig) ProtoMessage() {}
+
+func (x *CoreConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_xraypb_wire_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CoreConfig.ProtoReflect.Descriptor instead.
+func (*CoreConfig) Descriptor() ([]byte, []int) {
+	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *CoreConfig) GetInbound() []*Inbound {
+	if x != nil {
+		return x.Inbound
+	}
+	return nil
+}
+
+func (x *CoreConfig) GetOutbound() []*Outbound {
+	if x != nil {
+		return x.Outbound
+	}
+	return nil
+}
+
+func (x *CoreConfig) GetApp() []*Typed {
+	if x != nil {
+		return x.App
+	}
+	return nil
+}
+
+type RouterChange struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Config        *Typed                 `protobuf:"bytes,1,opt,name=config,proto3" json:"config,omitempty"`
+	ShouldAppend  bool                   `protobuf:"varint,2,opt,name=shouldAppend,proto3" json:"shouldAppend,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RouterChange) Reset() {
+	*x = RouterChange{}
+	mi := &file_internal_xraypb_wire_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RouterChange) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RouterChange) ProtoMessage() {}
+
+func (x *RouterChange) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_xraypb_wire_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RouterChange.ProtoReflect.Descriptor instead.
+func (*RouterChange) Descriptor() ([]byte, []int) {
+	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *RouterChange) GetConfig() *Typed {
+	if x != nil {
+		return x.Config
+	}
+	return nil
+}
+
+func (x *RouterChange) GetShouldAppend() bool {
+	if x != nil {
+		return x.ShouldAppend
+	}
+	return false
+}
+
+type RuleListItem struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Tag           string                 `protobuf:"bytes,1,opt,name=tag,proto3" json:"tag,omitempty"`
+	RuleTag       string                 `protobuf:"bytes,2,opt,name=ruleTag,proto3" json:"ruleTag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RuleListItem) Reset() {
+	*x = RuleListItem{}
+	mi := &file_internal_xraypb_wire_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RuleListItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RuleListItem) ProtoMessage() {}
+
+func (x *RuleListItem) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_xraypb_wire_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RuleListItem.ProtoReflect.Descriptor instead.
+func (*RuleListItem) Descriptor() ([]byte, []int) {
+	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *RuleListItem) GetTag() string {
+	if x != nil {
+		return x.Tag
+	}
+	return ""
+}
+
+func (x *RuleListItem) GetRuleTag() string {
+	if x != nil {
+		return x.RuleTag
+	}
+	return ""
+}
+
+type RuleList struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Rules         []*RuleListItem        `protobuf:"bytes,1,rep,name=rules,proto3" json:"rules,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RuleList) Reset() {
+	*x = RuleList{}
+	mi := &file_internal_xraypb_wire_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RuleList) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RuleList) ProtoMessage() {}
+
+func (x *RuleList) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_xraypb_wire_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RuleList.ProtoReflect.Descriptor instead.
+func (*RuleList) Descriptor() ([]byte, []int) {
+	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *RuleList) GetRules() []*RuleListItem {
+	if x != nil {
+		return x.Rules
+	}
+	return nil
+}
+
+type RouteContext struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	InboundTag    string                 `protobuf:"bytes,1,opt,name=InboundTag,proto3" json:"InboundTag,omitempty"`
+	Network       int32                  `protobuf:"varint,2,opt,name=Network,proto3" json:"Network,omitempty"`
+	TargetPort    uint32                 `protobuf:"varint,6,opt,name=TargetPort,proto3" json:"TargetPort,omitempty"`
+	TargetDomain  string                 `protobuf:"bytes,7,opt,name=TargetDomain,proto3" json:"TargetDomain,omitempty"`
+	OutboundTag   string                 `protobuf:"bytes,12,opt,name=OutboundTag,proto3" json:"OutboundTag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RouteContext) Reset() {
+	*x = RouteContext{}
+	mi := &file_internal_xraypb_wire_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RouteContext) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RouteContext) ProtoMessage() {}
+
+func (x *RouteContext) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_xraypb_wire_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RouteContext.ProtoReflect.Descriptor instead.
+func (*RouteContext) Descriptor() ([]byte, []int) {
+	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *RouteContext) GetInboundTag() string {
+	if x != nil {
+		return x.InboundTag
+	}
+	return ""
+}
+
+func (x *RouteContext) GetNetwork() int32 {
+	if x != nil {
+		return x.Network
+	}
+	return 0
+}
+
+func (x *RouteContext) GetTargetPort() uint32 {
+	if x != nil {
+		return x.TargetPort
+	}
+	return 0
+}
+
+func (x *RouteContext) GetTargetDomain() string {
+	if x != nil {
+		return x.TargetDomain
+	}
+	return ""
+}
+
+func (x *RouteContext) GetOutboundTag() string {
+	if x != nil {
+		return x.OutboundTag
+	}
+	return ""
+}
+
+type TestRouteRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	RoutingContext *RouteContext          `protobuf:"bytes,1,opt,name=RoutingContext,proto3" json:"RoutingContext,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *TestRouteRequest) Reset() {
+	*x = TestRouteRequest{}
+	mi := &file_internal_xraypb_wire_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TestRouteRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TestRouteRequest) ProtoMessage() {}
+
+func (x *TestRouteRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_xraypb_wire_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TestRouteRequest.ProtoReflect.Descriptor instead.
+func (*TestRouteRequest) Descriptor() ([]byte, []int) {
+	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *TestRouteRequest) GetRoutingContext() *RouteContext {
+	if x != nil {
+		return x.RoutingContext
+	}
+	return nil
+}
+
+type SetOverride struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	BalancerTag   string                 `protobuf:"bytes,1,opt,name=balancerTag,proto3" json:"balancerTag,omitempty"`
+	Target        string                 `protobuf:"bytes,2,opt,name=target,proto3" json:"target,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetOverride) Reset() {
+	*x = SetOverride{}
+	mi := &file_internal_xraypb_wire_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetOverride) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetOverride) ProtoMessage() {}
+
+func (x *SetOverride) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_xraypb_wire_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetOverride.ProtoReflect.Descriptor instead.
+func (*SetOverride) Descriptor() ([]byte, []int) {
+	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *SetOverride) GetBalancerTag() string {
+	if x != nil {
+		return x.BalancerTag
+	}
+	return ""
+}
+
+func (x *SetOverride) GetTarget() string {
+	if x != nil {
+		return x.Target
+	}
+	return ""
+}
+
 var File_internal_xraypb_wire_proto protoreflect.FileDescriptor
 
 const file_internal_xraypb_wire_proto_rawDesc = "" +
@@ -1891,7 +2419,43 @@ const file_internal_xraypb_wire_proto_rawDesc = "" +
 	"\x11last_error_reason\x18\x03 \x01(\tR\x0flastErrorReason\x12!\n" +
 	"\foutbound_tag\x18\x04 \x01(\tR\voutboundTag\x12$\n" +
 	"\x0elast_seen_time\x18\x05 \x01(\x03R\flastSeenTime\x12\"\n" +
-	"\rlast_try_time\x18\x06 \x01(\x03R\vlastTryTimeB7Z5github.com/Rowolfs/routing-node-agent/internal/xraypbb\x06proto3"
+	"\rlast_try_time\x18\x06 \x01(\x03R\vlastTryTime\"\xa5\x01\n" +
+	"\aInbound\x12\x10\n" +
+	"\x03tag\x18\x01 \x01(\tR\x03tag\x12F\n" +
+	"\x11receiver_settings\x18\x02 \x01(\v2\x19.backyard.xray.wire.TypedR\x10receiverSettings\x12@\n" +
+	"\x0eproxy_settings\x18\x03 \x01(\v2\x19.backyard.xray.wire.TypedR\rproxySettings\"J\n" +
+	"\x11AddInboundRequest\x125\n" +
+	"\ainbound\x18\x01 \x01(\v2\x1b.backyard.xray.wire.InboundR\ainbound\"F\n" +
+	"\vInboundList\x127\n" +
+	"\binbounds\x18\x01 \x03(\v2\x1b.backyard.xray.wire.InboundR\binbounds\"\xaa\x01\n" +
+	"\n" +
+	"CoreConfig\x125\n" +
+	"\ainbound\x18\x01 \x03(\v2\x1b.backyard.xray.wire.InboundR\ainbound\x128\n" +
+	"\boutbound\x18\x02 \x03(\v2\x1c.backyard.xray.wire.OutboundR\boutbound\x12+\n" +
+	"\x03app\x18\x04 \x03(\v2\x19.backyard.xray.wire.TypedR\x03app\"e\n" +
+	"\fRouterChange\x121\n" +
+	"\x06config\x18\x01 \x01(\v2\x19.backyard.xray.wire.TypedR\x06config\x12\"\n" +
+	"\fshouldAppend\x18\x02 \x01(\bR\fshouldAppend\":\n" +
+	"\fRuleListItem\x12\x10\n" +
+	"\x03tag\x18\x01 \x01(\tR\x03tag\x12\x18\n" +
+	"\aruleTag\x18\x02 \x01(\tR\aruleTag\"B\n" +
+	"\bRuleList\x126\n" +
+	"\x05rules\x18\x01 \x03(\v2 .backyard.xray.wire.RuleListItemR\x05rules\"\xae\x01\n" +
+	"\fRouteContext\x12\x1e\n" +
+	"\n" +
+	"InboundTag\x18\x01 \x01(\tR\n" +
+	"InboundTag\x12\x18\n" +
+	"\aNetwork\x18\x02 \x01(\x05R\aNetwork\x12\x1e\n" +
+	"\n" +
+	"TargetPort\x18\x06 \x01(\rR\n" +
+	"TargetPort\x12\"\n" +
+	"\fTargetDomain\x18\a \x01(\tR\fTargetDomain\x12 \n" +
+	"\vOutboundTag\x18\f \x01(\tR\vOutboundTag\"\\\n" +
+	"\x10TestRouteRequest\x12H\n" +
+	"\x0eRoutingContext\x18\x01 \x01(\v2 .backyard.xray.wire.RouteContextR\x0eRoutingContext\"G\n" +
+	"\vSetOverride\x12 \n" +
+	"\vbalancerTag\x18\x01 \x01(\tR\vbalancerTag\x12\x16\n" +
+	"\x06target\x18\x02 \x01(\tR\x06targetB7Z5github.com/Rowolfs/routing-node-agent/internal/xraypbb\x06proto3"
 
 var (
 	file_internal_xraypb_wire_proto_rawDescOnce sync.Once
@@ -1905,7 +2469,7 @@ func file_internal_xraypb_wire_proto_rawDescGZIP() []byte {
 	return file_internal_xraypb_wire_proto_rawDescData
 }
 
-var file_internal_xraypb_wire_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
+var file_internal_xraypb_wire_proto_msgTypes = make([]protoimpl.MessageInfo, 39)
 var file_internal_xraypb_wire_proto_goTypes = []any{
 	(*Empty)(nil),               // 0: backyard.xray.wire.Empty
 	(*Typed)(nil),               // 1: backyard.xray.wire.Typed
@@ -1935,7 +2499,17 @@ var file_internal_xraypb_wire_proto_goTypes = []any{
 	(*ObservationResponse)(nil), // 25: backyard.xray.wire.ObservationResponse
 	(*Observation)(nil),         // 26: backyard.xray.wire.Observation
 	(*OutboundStatus)(nil),      // 27: backyard.xray.wire.OutboundStatus
-	nil,                         // 28: backyard.xray.wire.XHTTP.HeadersEntry
+	(*Inbound)(nil),             // 28: backyard.xray.wire.Inbound
+	(*AddInboundRequest)(nil),   // 29: backyard.xray.wire.AddInboundRequest
+	(*InboundList)(nil),         // 30: backyard.xray.wire.InboundList
+	(*CoreConfig)(nil),          // 31: backyard.xray.wire.CoreConfig
+	(*RouterChange)(nil),        // 32: backyard.xray.wire.RouterChange
+	(*RuleListItem)(nil),        // 33: backyard.xray.wire.RuleListItem
+	(*RuleList)(nil),            // 34: backyard.xray.wire.RuleList
+	(*RouteContext)(nil),        // 35: backyard.xray.wire.RouteContext
+	(*TestRouteRequest)(nil),    // 36: backyard.xray.wire.TestRouteRequest
+	(*SetOverride)(nil),         // 37: backyard.xray.wire.SetOverride
+	nil,                         // 38: backyard.xray.wire.XHTTP.HeadersEntry
 }
 var file_internal_xraypb_wire_proto_depIdxs = []int32{
 	1,  // 0: backyard.xray.wire.Outbound.sender_settings:type_name -> backyard.xray.wire.Typed
@@ -1955,7 +2529,7 @@ var file_internal_xraypb_wire_proto_depIdxs = []int32{
 	16, // 14: backyard.xray.wire.XmuxConfig.cMaxReuseTimes:type_name -> backyard.xray.wire.RangeConfig
 	16, // 15: backyard.xray.wire.XmuxConfig.hMaxRequestTimes:type_name -> backyard.xray.wire.RangeConfig
 	16, // 16: backyard.xray.wire.XmuxConfig.hMaxReusableSecs:type_name -> backyard.xray.wire.RangeConfig
-	28, // 17: backyard.xray.wire.XHTTP.headers:type_name -> backyard.xray.wire.XHTTP.HeadersEntry
+	38, // 17: backyard.xray.wire.XHTTP.headers:type_name -> backyard.xray.wire.XHTTP.HeadersEntry
 	16, // 18: backyard.xray.wire.XHTTP.xPaddingBytes:type_name -> backyard.xray.wire.RangeConfig
 	16, // 19: backyard.xray.wire.XHTTP.scMaxEachPostBytes:type_name -> backyard.xray.wire.RangeConfig
 	16, // 20: backyard.xray.wire.XHTTP.scMinPostsIntervalMs:type_name -> backyard.xray.wire.RangeConfig
@@ -1968,11 +2542,21 @@ var file_internal_xraypb_wire_proto_depIdxs = []int32{
 	23, // 27: backyard.xray.wire.BalancerResponse.balancer:type_name -> backyard.xray.wire.Balancer
 	26, // 28: backyard.xray.wire.ObservationResponse.status:type_name -> backyard.xray.wire.Observation
 	27, // 29: backyard.xray.wire.Observation.status:type_name -> backyard.xray.wire.OutboundStatus
-	30, // [30:30] is the sub-list for method output_type
-	30, // [30:30] is the sub-list for method input_type
-	30, // [30:30] is the sub-list for extension type_name
-	30, // [30:30] is the sub-list for extension extendee
-	0,  // [0:30] is the sub-list for field type_name
+	1,  // 30: backyard.xray.wire.Inbound.receiver_settings:type_name -> backyard.xray.wire.Typed
+	1,  // 31: backyard.xray.wire.Inbound.proxy_settings:type_name -> backyard.xray.wire.Typed
+	28, // 32: backyard.xray.wire.AddInboundRequest.inbound:type_name -> backyard.xray.wire.Inbound
+	28, // 33: backyard.xray.wire.InboundList.inbounds:type_name -> backyard.xray.wire.Inbound
+	28, // 34: backyard.xray.wire.CoreConfig.inbound:type_name -> backyard.xray.wire.Inbound
+	2,  // 35: backyard.xray.wire.CoreConfig.outbound:type_name -> backyard.xray.wire.Outbound
+	1,  // 36: backyard.xray.wire.CoreConfig.app:type_name -> backyard.xray.wire.Typed
+	1,  // 37: backyard.xray.wire.RouterChange.config:type_name -> backyard.xray.wire.Typed
+	33, // 38: backyard.xray.wire.RuleList.rules:type_name -> backyard.xray.wire.RuleListItem
+	35, // 39: backyard.xray.wire.TestRouteRequest.RoutingContext:type_name -> backyard.xray.wire.RouteContext
+	40, // [40:40] is the sub-list for method output_type
+	40, // [40:40] is the sub-list for method input_type
+	40, // [40:40] is the sub-list for extension type_name
+	40, // [40:40] is the sub-list for extension extendee
+	0,  // [0:40] is the sub-list for field type_name
 }
 
 func init() { file_internal_xraypb_wire_proto_init() }
@@ -1990,7 +2574,7 @@ func file_internal_xraypb_wire_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_internal_xraypb_wire_proto_rawDesc), len(file_internal_xraypb_wire_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   29,
+			NumMessages:   39,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

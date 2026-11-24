@@ -592,6 +592,11 @@
                 }
               }
             }
+          },
+          "routing": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Agent-only owned routing JSON. Imported once from Node and stored encrypted by Backend."
           }
         }
       },
@@ -739,6 +744,15 @@
               "type": "string"
             },
             "description": "Actual base observatory.subjectSelector prefixes; required for leastPing/leastLoad assignments."
+          },
+          "routing_ready": {
+            "type": "boolean"
+          },
+          "probe_ready": {
+            "type": "boolean"
+          },
+          "routing_hash": {
+            "type": "string"
           }
         }
       }

@@ -44,3 +44,14 @@ message BalancerResponse { Balancer balancer = 1; }
 message ObservationResponse { Observation status = 1; }
 message Observation { repeated OutboundStatus status = 1; }
 message OutboundStatus { bool alive = 1; int64 delay = 2; string last_error_reason = 3; string outbound_tag = 4; int64 last_seen_time = 5; int64 last_try_time = 6; }
+
+message Inbound { string tag = 1; Typed receiver_settings = 2; Typed proxy_settings = 3; }
+message AddInboundRequest { Inbound inbound = 1; }
+message InboundList { repeated Inbound inbounds = 1; }
+message CoreConfig { repeated Inbound inbound = 1; repeated Outbound outbound = 2; repeated Typed app = 4; }
+message RouterChange { Typed config = 1; bool shouldAppend = 2; }
+message RuleListItem { string tag = 1; string ruleTag = 2; }
+message RuleList { repeated RuleListItem rules = 1; }
+message RouteContext { string InboundTag = 1; int32 Network = 2; uint32 TargetPort = 6; string TargetDomain = 7; string OutboundTag = 12; }
+message TestRouteRequest { RouteContext RoutingContext = 1; }
+message SetOverride { string balancerTag = 1; string target = 2; }

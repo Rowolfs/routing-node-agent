@@ -44,17 +44,17 @@ type Snapshot struct {
 
 type Client struct{ CredentialsFile string }
 
-func (c Client) Snapshot(ctx context.Context) (Snapshot, error) {
+func (c Client) readConfig(ctx context.Context) ([]byte, error) {
 	var credentials Credentials
 	b, err := os.ReadFile(c.CredentialsFile)
 	if err != nil {
-		return Snapshot{}, errors.New("read local Remnawave credentials")
+		return nil, errors.New("read local Remnawave credentials")
 	}
 	if json.Unmarshal(b, &credentials) != nil || credentials.Socket == "" || credentials.Token == "" {
-		return Snapshot{}, errors.New("invalid local Remnawave credentials")
+		return nil, errors.New("invalid local Remnawave credentials")
 	}
 	if strings.ContainsRune(credentials.Socket, '\x00') {
-		return Snapshot{}, errors.New("invalid socket name")
+		return nil, errors.New("invalid socket name")
 	}
 	dialer := &net.Dialer{Timeout: 3 * time.Second}
 	transport := &http.Transport{DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
@@ -64,22 +64,22 @@ func (c Client) Snapshot(ctx context.Context) (Snapshot, error) {
 	client := &http.Client{Transport: transport, Timeout: 5 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://localhost/internal/get-config?"+url.Values{"token": {credentials.Token}}.Encode(), nil)
 	if err != nil {
-		return Snapshot{}, errors.New("create config request")
+		return nil, errors.New("create config request")
 	}
 	res, err := client.Do(req)
 	if err != nil {
-		return Snapshot{}, errors.New("Remnawave config socket unavailable; refresh credentials if Node restarted")
+		return nil, errors.New("Remnawave config socket unavailable; refresh credentials if Node restarted")
 	}
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK {
-		return Snapshot{}, fmt.Errorf("Remnawave config returned HTTP %d", res.StatusCode)
+		return nil, fmt.Errorf("Remnawave config returned HTTP %d", res.StatusCode)
 	}
 	// Full configs include inbound users. Bound memory and expose only the allowlisted summary.
 	b, err = io.ReadAll(io.LimitReader(res.Body, 32*1024*1024+1))
 	if err != nil || len(b) > 32*1024*1024 {
-		return Snapshot{}, errors.New("config unreadable or exceeds 32 MiB")
+		return nil, errors.New("config unreadable or exceeds 32 MiB")
 	}
-	return Parse(b)
+	return b, nil
 }
 
 func Parse(b []byte) (Snapshot, error) {
@@ -118,4 +118,41 @@ func Parse(b []byte) (Snapshot, error) {
 		s.OutboundTags = append(s.OutboundTags, o.Tag)
 	}
 	return s, nil
+}
+
+// RouteSource exposes routing only to the local controller, never raw inbound users.
+type RouteSource struct {
+	Snapshot  Snapshot
+	Routing   json.RawMessage
+	APITag    string
+	DirectAPI bool
+}
+
+func (c Client) Snapshot(ctx context.Context) (Snapshot, error) {
+	b, err := c.readConfig(ctx)
+	if err != nil {
+		return Snapshot{}, err
+	}
+	return Parse(b)
+}
+func (c Client) RoutingSource(ctx context.Context) (RouteSource, error) {
+	b, err := c.readConfig(ctx)
+	if err != nil {
+		return RouteSource{}, err
+	}
+	var raw struct {
+		Routing json.RawMessage `json:"routing"`
+		API     struct {
+			Tag    string `json:"tag"`
+			Listen string `json:"listen"`
+		} `json:"api"`
+	}
+	if json.Unmarshal(b, &raw) != nil {
+		return RouteSource{}, errors.New("invalid_base_config")
+	}
+	snapshot, err := Parse(b)
+	if err != nil {
+		return RouteSource{}, err
+	}
+	return RouteSource{Snapshot: snapshot, Routing: raw.Routing, APITag: raw.API.Tag, DirectAPI: raw.API.Listen != ""}, nil
 }

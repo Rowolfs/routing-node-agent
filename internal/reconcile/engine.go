@@ -13,6 +13,7 @@ import (
 
 	"github.com/Rowolfs/routing-node-agent/internal/model"
 	"github.com/Rowolfs/routing-node-agent/internal/remnawave"
+	"github.com/Rowolfs/routing-node-agent/internal/routecontrol"
 	"github.com/Rowolfs/routing-node-agent/internal/xray"
 )
 
@@ -38,6 +39,7 @@ type State struct {
 	Owners  map[string]Owner `json:"owners"`
 }
 type Engine struct {
+	controller   *routecontrol.Manager
 	mu           sync.Mutex
 	reportMu     sync.RWMutex
 	nodeID, path string
@@ -211,6 +213,29 @@ func (e *Engine) RunOnce(ctx context.Context) {
 	if err != nil {
 		r.Error = "base_config_unavailable"
 		return
+	}
+	if e.controller != nil && len(e.state.Desired.Routing) > 0 {
+		provider, ok := e.source.(interface {
+			RoutingSource(context.Context) (remnawave.RouteSource, error)
+		})
+		if !ok {
+			r.Error = "routing_source_unavailable"
+			return
+		}
+		raw, err := provider.RoutingSource(ctx)
+		if err != nil {
+			r.Error = "base_config_unavailable"
+			return
+		}
+		var hash string
+		snapshot, hash, err = e.controller.Ensure(ctx, raw, e.state.Desired.Routing)
+		if err != nil {
+			r.Error = err.Error()
+			return
+		}
+		r.RoutingReady = true
+		r.RoutingHash = hash
+		r.ProbeReady = true
 	}
 	r.BaseHash = snapshot.RoutingHash
 	r.ObservatorySelectors = append([]string{}, snapshot.ObservatorySelectors...)
@@ -413,4 +438,19 @@ func (e *Engine) RunOnce(ctx context.Context) {
 		}
 		r.Results = append(r.Results, result)
 	}
+}
+
+func (e *Engine) SetController(m *routecontrol.Manager) { e.controller = m }
+func (e *Engine) RoutingSeed(ctx context.Context) (json.RawMessage, error) {
+	if e.controller == nil {
+		return nil, nil
+	}
+	provider, ok := e.source.(interface {
+		RoutingSource(context.Context) (remnawave.RouteSource, error)
+	})
+	if !ok {
+		return nil, errors.New("routing_source_unavailable")
+	}
+	source, err := provider.RoutingSource(ctx)
+	return source.Routing, err
 }
