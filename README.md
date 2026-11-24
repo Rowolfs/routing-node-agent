@@ -54,3 +54,5 @@ Native integration использует установленный бинарн�
 В `internal/xraypb/wire.proto` — документированный protobuf subset проверенной версии Xray; типы сгенерированы protoc-gen-go. Регенерация: `protoc --go_out=. --go_opt=paths=source_relative internal/xraypb/wire.proto`. Номера полей и upstream Typed.type/RPC paths менять только с native integration.
 
 Контракты, C4 и sync map: `rules/`. Объём/ограничения: `docs/mvp-plan.md`. Предыдущие независимые CLI-прототипы сохранены в `scripts/` и исторических отчётах.
+
+XHTTP extra: padding/obfs, session ID, sequence/uplink placement, размеры и интервалы POST, xmux передаются через native gRPC. Пользовательский JSON-шаблон Host (xrayJsonTemplateUuid) остаётся неподдерживаемым. Отдельный downloadSettings требует собственного stream-контракта и отклоняется явно. Обновление выполнять в порядке Agent → Backend. Подробности: rules/api/xhttp.md.

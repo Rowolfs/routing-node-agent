@@ -43,8 +43,9 @@ func TestNativeXrayVLESSTLSAndXHTTP(t *testing.T) {
 	if binary == "" {
 		t.Skip("XRAY_TEST_BINARY required for native Xray integration")
 	}
-	for _, transport := range []string{"tcp", "xhttp"} {
-		t.Run(transport, func(t *testing.T) {
+	for _, scenario := range []string{"tcp", "xhttp", "xhttp-advanced"} {
+		t.Run(scenario, func(t *testing.T) {
+			transport := strings.TrimSuffix(scenario, "-advanced")
 			directory := t.TempDir()
 			serverPort := freePort(t)
 			socketHash := sha256.Sum256([]byte(directory))
@@ -65,6 +66,9 @@ func TestNativeXrayVLESSTLSAndXHTTP(t *testing.T) {
 			stream := map[string]any{"network": transport, "security": "tls", "tlsSettings": map[string]any{"certificates": []any{map[string]any{"certificate": strings.Split(certPEM, "\n"), "key": strings.Split(keyPEM, "\n")}}}}
 			if transport == "xhttp" {
 				stream["xhttpSettings"] = map[string]any{"path": "/test", "mode": "auto"}
+				if scenario == "xhttp-advanced" {
+					stream["xhttpSettings"] = map[string]any{"path": "/test", "mode": "packet-up", "extra": json.RawMessage(advancedExtra)}
+				}
 			}
 			config := map[string]any{"log": map[string]any{"loglevel": "debug"}, "stats": map[string]any{}, "api": map[string]any{"tag": "api", "services": []string{"HandlerService", "StatsService", "RoutingService", "ObservatoryService"}}, "inbounds": []any{map[string]any{"tag": "api-in", "listen": "@" + socket, "protocol": "tunnel", "settings": map[string]any{"address": "127.0.0.1", "network": "tcp"}}, map[string]any{"tag": "foreign-server", "listen": "127.0.0.1", "port": serverPort, "protocol": "vless", "settings": map[string]any{"decryption": "none", "clients": []any{map[string]any{"id": "11111111-1111-4111-8111-111111111111"}}}, "streamSettings": stream}}, "outbounds": []any{map[string]any{"tag": "DIRECT", "protocol": "freedom", "settings": map[string]any{"finalRules": []any{map[string]any{"action": "allow", "ip": []string{"127.0.0.1/32"}}}}}}, "routing": map[string]any{"rules": []any{map[string]any{"inboundTag": []string{"api-in"}, "outboundTag": "api"}}, "balancers": []any{map[string]any{"tag": "group", "selector": []string{"TEST-BYR-"}, "strategy": map[string]string{"type": "leastPing"}}}}, "observatory": map[string]any{"subjectSelector": []string{"TEST-BYR-"}, "probeURL": probe.URL, "probeInterval": "1s", "enableConcurrency": true}}
 			b, _ := json.Marshal(config)
@@ -115,6 +119,10 @@ func TestNativeXrayVLESSTLSAndXHTTP(t *testing.T) {
 			spec := model.Outbound{Tag: "TEST-BYR-22222222222242228222222222222222", Address: "127.0.0.1", Port: uint32(serverPort), UUID: "11111111-1111-4111-8111-111111111111", Transport: transport, Security: "tls", ServerName: "localhost", Fingerprint: "chrome", CertPins: []string{hex.EncodeToString(pin[:])}}
 			if transport == "xhttp" {
 				spec.XHTTP = &model.XHTTP{Path: "/test", Mode: "auto"}
+				if scenario == "xhttp-advanced" {
+					spec.XHTTP.Mode = "packet-up"
+					spec.XHTTP.Extra = json.RawMessage(advancedExtra)
+				}
 			}
 			if err := client.Add(ctx, spec); err != nil {
 				t.Fatal(err)

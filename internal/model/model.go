@@ -29,6 +29,7 @@ type XHTTP struct {
 	Path    string            `json:"path"`
 	Mode    string            `json:"mode"`
 	Headers map[string]string `json:"headers,omitempty"`
+	Extra   json.RawMessage   `json:"extra,omitempty"`
 }
 type Assignment struct {
 	ID       string   `json:"id"`

@@ -918,19 +918,179 @@ func (x *Reality) GetSpiderY() []int64 {
 	return nil
 }
 
-type XHTTP struct {
+type RangeConfig struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Host          string                 `protobuf:"bytes,1,opt,name=host,proto3" json:"host,omitempty"`
-	Path          string                 `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`
-	Mode          string                 `protobuf:"bytes,3,opt,name=mode,proto3" json:"mode,omitempty"`
-	Headers       map[string]string      `protobuf:"bytes,4,rep,name=headers,proto3" json:"headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	From          int32                  `protobuf:"varint,1,opt,name=from,proto3" json:"from,omitempty"`
+	To            int32                  `protobuf:"varint,2,opt,name=to,proto3" json:"to,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
+func (x *RangeConfig) Reset() {
+	*x = RangeConfig{}
+	mi := &file_internal_xraypb_wire_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RangeConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RangeConfig) ProtoMessage() {}
+
+func (x *RangeConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_xraypb_wire_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RangeConfig.ProtoReflect.Descriptor instead.
+func (*RangeConfig) Descriptor() ([]byte, []int) {
+	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *RangeConfig) GetFrom() int32 {
+	if x != nil {
+		return x.From
+	}
+	return 0
+}
+
+func (x *RangeConfig) GetTo() int32 {
+	if x != nil {
+		return x.To
+	}
+	return 0
+}
+
+type XmuxConfig struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	MaxConcurrency   *RangeConfig           `protobuf:"bytes,1,opt,name=maxConcurrency,proto3" json:"maxConcurrency,omitempty"`
+	MaxConnections   *RangeConfig           `protobuf:"bytes,2,opt,name=maxConnections,proto3" json:"maxConnections,omitempty"`
+	CMaxReuseTimes   *RangeConfig           `protobuf:"bytes,3,opt,name=cMaxReuseTimes,proto3" json:"cMaxReuseTimes,omitempty"`
+	HMaxRequestTimes *RangeConfig           `protobuf:"bytes,4,opt,name=hMaxRequestTimes,proto3" json:"hMaxRequestTimes,omitempty"`
+	HMaxReusableSecs *RangeConfig           `protobuf:"bytes,5,opt,name=hMaxReusableSecs,proto3" json:"hMaxReusableSecs,omitempty"`
+	HKeepAlivePeriod int64                  `protobuf:"varint,6,opt,name=hKeepAlivePeriod,proto3" json:"hKeepAlivePeriod,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *XmuxConfig) Reset() {
+	*x = XmuxConfig{}
+	mi := &file_internal_xraypb_wire_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *XmuxConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*XmuxConfig) ProtoMessage() {}
+
+func (x *XmuxConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_internal_xraypb_wire_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use XmuxConfig.ProtoReflect.Descriptor instead.
+func (*XmuxConfig) Descriptor() ([]byte, []int) {
+	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *XmuxConfig) GetMaxConcurrency() *RangeConfig {
+	if x != nil {
+		return x.MaxConcurrency
+	}
+	return nil
+}
+
+func (x *XmuxConfig) GetMaxConnections() *RangeConfig {
+	if x != nil {
+		return x.MaxConnections
+	}
+	return nil
+}
+
+func (x *XmuxConfig) GetCMaxReuseTimes() *RangeConfig {
+	if x != nil {
+		return x.CMaxReuseTimes
+	}
+	return nil
+}
+
+func (x *XmuxConfig) GetHMaxRequestTimes() *RangeConfig {
+	if x != nil {
+		return x.HMaxRequestTimes
+	}
+	return nil
+}
+
+func (x *XmuxConfig) GetHMaxReusableSecs() *RangeConfig {
+	if x != nil {
+		return x.HMaxReusableSecs
+	}
+	return nil
+}
+
+func (x *XmuxConfig) GetHKeepAlivePeriod() int64 {
+	if x != nil {
+		return x.HKeepAlivePeriod
+	}
+	return 0
+}
+
+type XHTTP struct {
+	state                protoimpl.MessageState `protogen:"open.v1"`
+	Host                 string                 `protobuf:"bytes,1,opt,name=host,proto3" json:"host,omitempty"`
+	Path                 string                 `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`
+	Mode                 string                 `protobuf:"bytes,3,opt,name=mode,proto3" json:"mode,omitempty"`
+	Headers              map[string]string      `protobuf:"bytes,4,rep,name=headers,proto3" json:"headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	XPaddingBytes        *RangeConfig           `protobuf:"bytes,5,opt,name=xPaddingBytes,proto3" json:"xPaddingBytes,omitempty"`
+	NoGRPCHeader         bool                   `protobuf:"varint,6,opt,name=noGRPCHeader,proto3" json:"noGRPCHeader,omitempty"`
+	NoSSEHeader          bool                   `protobuf:"varint,7,opt,name=noSSEHeader,proto3" json:"noSSEHeader,omitempty"`
+	ScMaxEachPostBytes   *RangeConfig           `protobuf:"bytes,8,opt,name=scMaxEachPostBytes,proto3" json:"scMaxEachPostBytes,omitempty"`
+	ScMinPostsIntervalMs *RangeConfig           `protobuf:"bytes,9,opt,name=scMinPostsIntervalMs,proto3" json:"scMinPostsIntervalMs,omitempty"`
+	ScMaxBufferedPosts   int64                  `protobuf:"varint,10,opt,name=scMaxBufferedPosts,proto3" json:"scMaxBufferedPosts,omitempty"`
+	ScStreamUpServerSecs *RangeConfig           `protobuf:"bytes,11,opt,name=scStreamUpServerSecs,proto3" json:"scStreamUpServerSecs,omitempty"`
+	Xmux                 *XmuxConfig            `protobuf:"bytes,12,opt,name=xmux,proto3" json:"xmux,omitempty"`
+	XPaddingObfsMode     bool                   `protobuf:"varint,14,opt,name=xPaddingObfsMode,proto3" json:"xPaddingObfsMode,omitempty"`
+	XPaddingKey          string                 `protobuf:"bytes,15,opt,name=xPaddingKey,proto3" json:"xPaddingKey,omitempty"`
+	XPaddingHeader       string                 `protobuf:"bytes,16,opt,name=xPaddingHeader,proto3" json:"xPaddingHeader,omitempty"`
+	XPaddingPlacement    string                 `protobuf:"bytes,17,opt,name=xPaddingPlacement,proto3" json:"xPaddingPlacement,omitempty"`
+	XPaddingMethod       string                 `protobuf:"bytes,18,opt,name=xPaddingMethod,proto3" json:"xPaddingMethod,omitempty"`
+	UplinkHTTPMethod     string                 `protobuf:"bytes,19,opt,name=uplinkHTTPMethod,proto3" json:"uplinkHTTPMethod,omitempty"`
+	SessionIDPlacement   string                 `protobuf:"bytes,20,opt,name=sessionIDPlacement,proto3" json:"sessionIDPlacement,omitempty"`
+	SessionIDKey         string                 `protobuf:"bytes,21,opt,name=sessionIDKey,proto3" json:"sessionIDKey,omitempty"`
+	SeqPlacement         string                 `protobuf:"bytes,22,opt,name=seqPlacement,proto3" json:"seqPlacement,omitempty"`
+	SeqKey               string                 `protobuf:"bytes,23,opt,name=seqKey,proto3" json:"seqKey,omitempty"`
+	UplinkDataPlacement  string                 `protobuf:"bytes,24,opt,name=uplinkDataPlacement,proto3" json:"uplinkDataPlacement,omitempty"`
+	UplinkDataKey        string                 `protobuf:"bytes,25,opt,name=uplinkDataKey,proto3" json:"uplinkDataKey,omitempty"`
+	UplinkChunkSize      *RangeConfig           `protobuf:"bytes,26,opt,name=uplinkChunkSize,proto3" json:"uplinkChunkSize,omitempty"`
+	ServerMaxHeaderBytes int32                  `protobuf:"varint,27,opt,name=serverMaxHeaderBytes,proto3" json:"serverMaxHeaderBytes,omitempty"`
+	SessionIDTable       string                 `protobuf:"bytes,28,opt,name=sessionIDTable,proto3" json:"sessionIDTable,omitempty"`
+	SessionIDLength      *RangeConfig           `protobuf:"bytes,29,opt,name=sessionIDLength,proto3" json:"sessionIDLength,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
 func (x *XHTTP) Reset() {
 	*x = XHTTP{}
-	mi := &file_internal_xraypb_wire_proto_msgTypes[16]
+	mi := &file_internal_xraypb_wire_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -942,7 +1102,7 @@ func (x *XHTTP) String() string {
 func (*XHTTP) ProtoMessage() {}
 
 func (x *XHTTP) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_xraypb_wire_proto_msgTypes[16]
+	mi := &file_internal_xraypb_wire_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -955,7 +1115,7 @@ func (x *XHTTP) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use XHTTP.ProtoReflect.Descriptor instead.
 func (*XHTTP) Descriptor() ([]byte, []int) {
-	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{16}
+	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *XHTTP) GetHost() string {
@@ -986,6 +1146,174 @@ func (x *XHTTP) GetHeaders() map[string]string {
 	return nil
 }
 
+func (x *XHTTP) GetXPaddingBytes() *RangeConfig {
+	if x != nil {
+		return x.XPaddingBytes
+	}
+	return nil
+}
+
+func (x *XHTTP) GetNoGRPCHeader() bool {
+	if x != nil {
+		return x.NoGRPCHeader
+	}
+	return false
+}
+
+func (x *XHTTP) GetNoSSEHeader() bool {
+	if x != nil {
+		return x.NoSSEHeader
+	}
+	return false
+}
+
+func (x *XHTTP) GetScMaxEachPostBytes() *RangeConfig {
+	if x != nil {
+		return x.ScMaxEachPostBytes
+	}
+	return nil
+}
+
+func (x *XHTTP) GetScMinPostsIntervalMs() *RangeConfig {
+	if x != nil {
+		return x.ScMinPostsIntervalMs
+	}
+	return nil
+}
+
+func (x *XHTTP) GetScMaxBufferedPosts() int64 {
+	if x != nil {
+		return x.ScMaxBufferedPosts
+	}
+	return 0
+}
+
+func (x *XHTTP) GetScStreamUpServerSecs() *RangeConfig {
+	if x != nil {
+		return x.ScStreamUpServerSecs
+	}
+	return nil
+}
+
+func (x *XHTTP) GetXmux() *XmuxConfig {
+	if x != nil {
+		return x.Xmux
+	}
+	return nil
+}
+
+func (x *XHTTP) GetXPaddingObfsMode() bool {
+	if x != nil {
+		return x.XPaddingObfsMode
+	}
+	return false
+}
+
+func (x *XHTTP) GetXPaddingKey() string {
+	if x != nil {
+		return x.XPaddingKey
+	}
+	return ""
+}
+
+func (x *XHTTP) GetXPaddingHeader() string {
+	if x != nil {
+		return x.XPaddingHeader
+	}
+	return ""
+}
+
+func (x *XHTTP) GetXPaddingPlacement() string {
+	if x != nil {
+		return x.XPaddingPlacement
+	}
+	return ""
+}
+
+func (x *XHTTP) GetXPaddingMethod() string {
+	if x != nil {
+		return x.XPaddingMethod
+	}
+	return ""
+}
+
+func (x *XHTTP) GetUplinkHTTPMethod() string {
+	if x != nil {
+		return x.UplinkHTTPMethod
+	}
+	return ""
+}
+
+func (x *XHTTP) GetSessionIDPlacement() string {
+	if x != nil {
+		return x.SessionIDPlacement
+	}
+	return ""
+}
+
+func (x *XHTTP) GetSessionIDKey() string {
+	if x != nil {
+		return x.SessionIDKey
+	}
+	return ""
+}
+
+func (x *XHTTP) GetSeqPlacement() string {
+	if x != nil {
+		return x.SeqPlacement
+	}
+	return ""
+}
+
+func (x *XHTTP) GetSeqKey() string {
+	if x != nil {
+		return x.SeqKey
+	}
+	return ""
+}
+
+func (x *XHTTP) GetUplinkDataPlacement() string {
+	if x != nil {
+		return x.UplinkDataPlacement
+	}
+	return ""
+}
+
+func (x *XHTTP) GetUplinkDataKey() string {
+	if x != nil {
+		return x.UplinkDataKey
+	}
+	return ""
+}
+
+func (x *XHTTP) GetUplinkChunkSize() *RangeConfig {
+	if x != nil {
+		return x.UplinkChunkSize
+	}
+	return nil
+}
+
+func (x *XHTTP) GetServerMaxHeaderBytes() int32 {
+	if x != nil {
+		return x.ServerMaxHeaderBytes
+	}
+	return 0
+}
+
+func (x *XHTTP) GetSessionIDTable() string {
+	if x != nil {
+		return x.SessionIDTable
+	}
+	return ""
+}
+
+func (x *XHTTP) GetSessionIDLength() *RangeConfig {
+	if x != nil {
+		return x.SessionIDLength
+	}
+	return nil
+}
+
 type Stats struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Uptime        uint32                 `protobuf:"varint,10,opt,name=uptime,proto3" json:"uptime,omitempty"`
@@ -995,7 +1323,7 @@ type Stats struct {
 
 func (x *Stats) Reset() {
 	*x = Stats{}
-	mi := &file_internal_xraypb_wire_proto_msgTypes[17]
+	mi := &file_internal_xraypb_wire_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1007,7 +1335,7 @@ func (x *Stats) String() string {
 func (*Stats) ProtoMessage() {}
 
 func (x *Stats) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_xraypb_wire_proto_msgTypes[17]
+	mi := &file_internal_xraypb_wire_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1020,7 +1348,7 @@ func (x *Stats) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Stats.ProtoReflect.Descriptor instead.
 func (*Stats) Descriptor() ([]byte, []int) {
-	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{17}
+	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *Stats) GetUptime() uint32 {
@@ -1039,7 +1367,7 @@ type BalancerRequest struct {
 
 func (x *BalancerRequest) Reset() {
 	*x = BalancerRequest{}
-	mi := &file_internal_xraypb_wire_proto_msgTypes[18]
+	mi := &file_internal_xraypb_wire_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1051,7 +1379,7 @@ func (x *BalancerRequest) String() string {
 func (*BalancerRequest) ProtoMessage() {}
 
 func (x *BalancerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_xraypb_wire_proto_msgTypes[18]
+	mi := &file_internal_xraypb_wire_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1064,7 +1392,7 @@ func (x *BalancerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BalancerRequest.ProtoReflect.Descriptor instead.
 func (*BalancerRequest) Descriptor() ([]byte, []int) {
-	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{18}
+	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *BalancerRequest) GetTag() string {
@@ -1083,7 +1411,7 @@ type Target struct {
 
 func (x *Target) Reset() {
 	*x = Target{}
-	mi := &file_internal_xraypb_wire_proto_msgTypes[19]
+	mi := &file_internal_xraypb_wire_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1095,7 +1423,7 @@ func (x *Target) String() string {
 func (*Target) ProtoMessage() {}
 
 func (x *Target) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_xraypb_wire_proto_msgTypes[19]
+	mi := &file_internal_xraypb_wire_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1108,7 +1436,7 @@ func (x *Target) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Target.ProtoReflect.Descriptor instead.
 func (*Target) Descriptor() ([]byte, []int) {
-	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{19}
+	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *Target) GetTag() []string {
@@ -1127,7 +1455,7 @@ type Override struct {
 
 func (x *Override) Reset() {
 	*x = Override{}
-	mi := &file_internal_xraypb_wire_proto_msgTypes[20]
+	mi := &file_internal_xraypb_wire_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1139,7 +1467,7 @@ func (x *Override) String() string {
 func (*Override) ProtoMessage() {}
 
 func (x *Override) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_xraypb_wire_proto_msgTypes[20]
+	mi := &file_internal_xraypb_wire_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1152,7 +1480,7 @@ func (x *Override) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Override.ProtoReflect.Descriptor instead.
 func (*Override) Descriptor() ([]byte, []int) {
-	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{20}
+	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *Override) GetTarget() string {
@@ -1172,7 +1500,7 @@ type Balancer struct {
 
 func (x *Balancer) Reset() {
 	*x = Balancer{}
-	mi := &file_internal_xraypb_wire_proto_msgTypes[21]
+	mi := &file_internal_xraypb_wire_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1184,7 +1512,7 @@ func (x *Balancer) String() string {
 func (*Balancer) ProtoMessage() {}
 
 func (x *Balancer) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_xraypb_wire_proto_msgTypes[21]
+	mi := &file_internal_xraypb_wire_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1197,7 +1525,7 @@ func (x *Balancer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Balancer.ProtoReflect.Descriptor instead.
 func (*Balancer) Descriptor() ([]byte, []int) {
-	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{21}
+	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *Balancer) GetOverride() *Override {
@@ -1223,7 +1551,7 @@ type BalancerResponse struct {
 
 func (x *BalancerResponse) Reset() {
 	*x = BalancerResponse{}
-	mi := &file_internal_xraypb_wire_proto_msgTypes[22]
+	mi := &file_internal_xraypb_wire_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1235,7 +1563,7 @@ func (x *BalancerResponse) String() string {
 func (*BalancerResponse) ProtoMessage() {}
 
 func (x *BalancerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_xraypb_wire_proto_msgTypes[22]
+	mi := &file_internal_xraypb_wire_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1248,7 +1576,7 @@ func (x *BalancerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BalancerResponse.ProtoReflect.Descriptor instead.
 func (*BalancerResponse) Descriptor() ([]byte, []int) {
-	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{22}
+	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *BalancerResponse) GetBalancer() *Balancer {
@@ -1267,7 +1595,7 @@ type ObservationResponse struct {
 
 func (x *ObservationResponse) Reset() {
 	*x = ObservationResponse{}
-	mi := &file_internal_xraypb_wire_proto_msgTypes[23]
+	mi := &file_internal_xraypb_wire_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1279,7 +1607,7 @@ func (x *ObservationResponse) String() string {
 func (*ObservationResponse) ProtoMessage() {}
 
 func (x *ObservationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_xraypb_wire_proto_msgTypes[23]
+	mi := &file_internal_xraypb_wire_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1292,7 +1620,7 @@ func (x *ObservationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ObservationResponse.ProtoReflect.Descriptor instead.
 func (*ObservationResponse) Descriptor() ([]byte, []int) {
-	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{23}
+	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ObservationResponse) GetStatus() *Observation {
@@ -1311,7 +1639,7 @@ type Observation struct {
 
 func (x *Observation) Reset() {
 	*x = Observation{}
-	mi := &file_internal_xraypb_wire_proto_msgTypes[24]
+	mi := &file_internal_xraypb_wire_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1323,7 +1651,7 @@ func (x *Observation) String() string {
 func (*Observation) ProtoMessage() {}
 
 func (x *Observation) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_xraypb_wire_proto_msgTypes[24]
+	mi := &file_internal_xraypb_wire_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1336,7 +1664,7 @@ func (x *Observation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Observation.ProtoReflect.Descriptor instead.
 func (*Observation) Descriptor() ([]byte, []int) {
-	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{24}
+	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *Observation) GetStatus() []*OutboundStatus {
@@ -1360,7 +1688,7 @@ type OutboundStatus struct {
 
 func (x *OutboundStatus) Reset() {
 	*x = OutboundStatus{}
-	mi := &file_internal_xraypb_wire_proto_msgTypes[25]
+	mi := &file_internal_xraypb_wire_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1372,7 +1700,7 @@ func (x *OutboundStatus) String() string {
 func (*OutboundStatus) ProtoMessage() {}
 
 func (x *OutboundStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_internal_xraypb_wire_proto_msgTypes[25]
+	mi := &file_internal_xraypb_wire_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1385,7 +1713,7 @@ func (x *OutboundStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OutboundStatus.ProtoReflect.Descriptor instead.
 func (*OutboundStatus) Descriptor() ([]byte, []int) {
-	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{25}
+	return file_internal_xraypb_wire_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *OutboundStatus) GetAlive() bool {
@@ -1493,12 +1821,49 @@ const file_internal_xraypb_wire_proto_rawDesc = "" +
 	"public_key\x18\x17 \x01(\fR\tpublicKey\x12\x19\n" +
 	"\bshort_id\x18\x18 \x01(\fR\ashortId\x12\x19\n" +
 	"\bspider_x\x18\x1a \x01(\tR\aspiderX\x12\x19\n" +
-	"\bspider_y\x18\x1b \x03(\x03R\aspiderY\"\xc1\x01\n" +
+	"\bspider_y\x18\x1b \x03(\x03R\aspiderY\"1\n" +
+	"\vRangeConfig\x12\x12\n" +
+	"\x04from\x18\x01 \x01(\x05R\x04from\x12\x0e\n" +
+	"\x02to\x18\x02 \x01(\x05R\x02to\"\xad\x03\n" +
+	"\n" +
+	"XmuxConfig\x12G\n" +
+	"\x0emaxConcurrency\x18\x01 \x01(\v2\x1f.backyard.xray.wire.RangeConfigR\x0emaxConcurrency\x12G\n" +
+	"\x0emaxConnections\x18\x02 \x01(\v2\x1f.backyard.xray.wire.RangeConfigR\x0emaxConnections\x12G\n" +
+	"\x0ecMaxReuseTimes\x18\x03 \x01(\v2\x1f.backyard.xray.wire.RangeConfigR\x0ecMaxReuseTimes\x12K\n" +
+	"\x10hMaxRequestTimes\x18\x04 \x01(\v2\x1f.backyard.xray.wire.RangeConfigR\x10hMaxRequestTimes\x12K\n" +
+	"\x10hMaxReusableSecs\x18\x05 \x01(\v2\x1f.backyard.xray.wire.RangeConfigR\x10hMaxReusableSecs\x12*\n" +
+	"\x10hKeepAlivePeriod\x18\x06 \x01(\x03R\x10hKeepAlivePeriod\"\xff\n" +
+	"\n" +
 	"\x05XHTTP\x12\x12\n" +
 	"\x04host\x18\x01 \x01(\tR\x04host\x12\x12\n" +
 	"\x04path\x18\x02 \x01(\tR\x04path\x12\x12\n" +
 	"\x04mode\x18\x03 \x01(\tR\x04mode\x12@\n" +
-	"\aheaders\x18\x04 \x03(\v2&.backyard.xray.wire.XHTTP.HeadersEntryR\aheaders\x1a:\n" +
+	"\aheaders\x18\x04 \x03(\v2&.backyard.xray.wire.XHTTP.HeadersEntryR\aheaders\x12E\n" +
+	"\rxPaddingBytes\x18\x05 \x01(\v2\x1f.backyard.xray.wire.RangeConfigR\rxPaddingBytes\x12\"\n" +
+	"\fnoGRPCHeader\x18\x06 \x01(\bR\fnoGRPCHeader\x12 \n" +
+	"\vnoSSEHeader\x18\a \x01(\bR\vnoSSEHeader\x12O\n" +
+	"\x12scMaxEachPostBytes\x18\b \x01(\v2\x1f.backyard.xray.wire.RangeConfigR\x12scMaxEachPostBytes\x12S\n" +
+	"\x14scMinPostsIntervalMs\x18\t \x01(\v2\x1f.backyard.xray.wire.RangeConfigR\x14scMinPostsIntervalMs\x12.\n" +
+	"\x12scMaxBufferedPosts\x18\n" +
+	" \x01(\x03R\x12scMaxBufferedPosts\x12S\n" +
+	"\x14scStreamUpServerSecs\x18\v \x01(\v2\x1f.backyard.xray.wire.RangeConfigR\x14scStreamUpServerSecs\x122\n" +
+	"\x04xmux\x18\f \x01(\v2\x1e.backyard.xray.wire.XmuxConfigR\x04xmux\x12*\n" +
+	"\x10xPaddingObfsMode\x18\x0e \x01(\bR\x10xPaddingObfsMode\x12 \n" +
+	"\vxPaddingKey\x18\x0f \x01(\tR\vxPaddingKey\x12&\n" +
+	"\x0exPaddingHeader\x18\x10 \x01(\tR\x0exPaddingHeader\x12,\n" +
+	"\x11xPaddingPlacement\x18\x11 \x01(\tR\x11xPaddingPlacement\x12&\n" +
+	"\x0exPaddingMethod\x18\x12 \x01(\tR\x0exPaddingMethod\x12*\n" +
+	"\x10uplinkHTTPMethod\x18\x13 \x01(\tR\x10uplinkHTTPMethod\x12.\n" +
+	"\x12sessionIDPlacement\x18\x14 \x01(\tR\x12sessionIDPlacement\x12\"\n" +
+	"\fsessionIDKey\x18\x15 \x01(\tR\fsessionIDKey\x12\"\n" +
+	"\fseqPlacement\x18\x16 \x01(\tR\fseqPlacement\x12\x16\n" +
+	"\x06seqKey\x18\x17 \x01(\tR\x06seqKey\x120\n" +
+	"\x13uplinkDataPlacement\x18\x18 \x01(\tR\x13uplinkDataPlacement\x12$\n" +
+	"\ruplinkDataKey\x18\x19 \x01(\tR\ruplinkDataKey\x12I\n" +
+	"\x0fuplinkChunkSize\x18\x1a \x01(\v2\x1f.backyard.xray.wire.RangeConfigR\x0fuplinkChunkSize\x122\n" +
+	"\x14serverMaxHeaderBytes\x18\x1b \x01(\x05R\x14serverMaxHeaderBytes\x12&\n" +
+	"\x0esessionIDTable\x18\x1c \x01(\tR\x0esessionIDTable\x12I\n" +
+	"\x0fsessionIDLength\x18\x1d \x01(\v2\x1f.backyard.xray.wire.RangeConfigR\x0fsessionIDLength\x1a:\n" +
 	"\fHeadersEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x1f\n" +
@@ -1540,7 +1905,7 @@ func file_internal_xraypb_wire_proto_rawDescGZIP() []byte {
 	return file_internal_xraypb_wire_proto_rawDescData
 }
 
-var file_internal_xraypb_wire_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
+var file_internal_xraypb_wire_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
 var file_internal_xraypb_wire_proto_goTypes = []any{
 	(*Empty)(nil),               // 0: backyard.xray.wire.Empty
 	(*Typed)(nil),               // 1: backyard.xray.wire.Typed
@@ -1558,17 +1923,19 @@ var file_internal_xraypb_wire_proto_goTypes = []any{
 	(*Account)(nil),             // 13: backyard.xray.wire.Account
 	(*TLS)(nil),                 // 14: backyard.xray.wire.TLS
 	(*Reality)(nil),             // 15: backyard.xray.wire.Reality
-	(*XHTTP)(nil),               // 16: backyard.xray.wire.XHTTP
-	(*Stats)(nil),               // 17: backyard.xray.wire.Stats
-	(*BalancerRequest)(nil),     // 18: backyard.xray.wire.BalancerRequest
-	(*Target)(nil),              // 19: backyard.xray.wire.Target
-	(*Override)(nil),            // 20: backyard.xray.wire.Override
-	(*Balancer)(nil),            // 21: backyard.xray.wire.Balancer
-	(*BalancerResponse)(nil),    // 22: backyard.xray.wire.BalancerResponse
-	(*ObservationResponse)(nil), // 23: backyard.xray.wire.ObservationResponse
-	(*Observation)(nil),         // 24: backyard.xray.wire.Observation
-	(*OutboundStatus)(nil),      // 25: backyard.xray.wire.OutboundStatus
-	nil,                         // 26: backyard.xray.wire.XHTTP.HeadersEntry
+	(*RangeConfig)(nil),         // 16: backyard.xray.wire.RangeConfig
+	(*XmuxConfig)(nil),          // 17: backyard.xray.wire.XmuxConfig
+	(*XHTTP)(nil),               // 18: backyard.xray.wire.XHTTP
+	(*Stats)(nil),               // 19: backyard.xray.wire.Stats
+	(*BalancerRequest)(nil),     // 20: backyard.xray.wire.BalancerRequest
+	(*Target)(nil),              // 21: backyard.xray.wire.Target
+	(*Override)(nil),            // 22: backyard.xray.wire.Override
+	(*Balancer)(nil),            // 23: backyard.xray.wire.Balancer
+	(*BalancerResponse)(nil),    // 24: backyard.xray.wire.BalancerResponse
+	(*ObservationResponse)(nil), // 25: backyard.xray.wire.ObservationResponse
+	(*Observation)(nil),         // 26: backyard.xray.wire.Observation
+	(*OutboundStatus)(nil),      // 27: backyard.xray.wire.OutboundStatus
+	nil,                         // 28: backyard.xray.wire.XHTTP.HeadersEntry
 }
 var file_internal_xraypb_wire_proto_depIdxs = []int32{
 	1,  // 0: backyard.xray.wire.Outbound.sender_settings:type_name -> backyard.xray.wire.Typed
@@ -1583,17 +1950,29 @@ var file_internal_xraypb_wire_proto_depIdxs = []int32{
 	9,  // 9: backyard.xray.wire.Endpoint.address:type_name -> backyard.xray.wire.Address
 	10, // 10: backyard.xray.wire.Endpoint.user:type_name -> backyard.xray.wire.User
 	11, // 11: backyard.xray.wire.VLESS.vnext:type_name -> backyard.xray.wire.Endpoint
-	26, // 12: backyard.xray.wire.XHTTP.headers:type_name -> backyard.xray.wire.XHTTP.HeadersEntry
-	20, // 13: backyard.xray.wire.Balancer.override:type_name -> backyard.xray.wire.Override
-	19, // 14: backyard.xray.wire.Balancer.principle_target:type_name -> backyard.xray.wire.Target
-	21, // 15: backyard.xray.wire.BalancerResponse.balancer:type_name -> backyard.xray.wire.Balancer
-	24, // 16: backyard.xray.wire.ObservationResponse.status:type_name -> backyard.xray.wire.Observation
-	25, // 17: backyard.xray.wire.Observation.status:type_name -> backyard.xray.wire.OutboundStatus
-	18, // [18:18] is the sub-list for method output_type
-	18, // [18:18] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	16, // 12: backyard.xray.wire.XmuxConfig.maxConcurrency:type_name -> backyard.xray.wire.RangeConfig
+	16, // 13: backyard.xray.wire.XmuxConfig.maxConnections:type_name -> backyard.xray.wire.RangeConfig
+	16, // 14: backyard.xray.wire.XmuxConfig.cMaxReuseTimes:type_name -> backyard.xray.wire.RangeConfig
+	16, // 15: backyard.xray.wire.XmuxConfig.hMaxRequestTimes:type_name -> backyard.xray.wire.RangeConfig
+	16, // 16: backyard.xray.wire.XmuxConfig.hMaxReusableSecs:type_name -> backyard.xray.wire.RangeConfig
+	28, // 17: backyard.xray.wire.XHTTP.headers:type_name -> backyard.xray.wire.XHTTP.HeadersEntry
+	16, // 18: backyard.xray.wire.XHTTP.xPaddingBytes:type_name -> backyard.xray.wire.RangeConfig
+	16, // 19: backyard.xray.wire.XHTTP.scMaxEachPostBytes:type_name -> backyard.xray.wire.RangeConfig
+	16, // 20: backyard.xray.wire.XHTTP.scMinPostsIntervalMs:type_name -> backyard.xray.wire.RangeConfig
+	16, // 21: backyard.xray.wire.XHTTP.scStreamUpServerSecs:type_name -> backyard.xray.wire.RangeConfig
+	17, // 22: backyard.xray.wire.XHTTP.xmux:type_name -> backyard.xray.wire.XmuxConfig
+	16, // 23: backyard.xray.wire.XHTTP.uplinkChunkSize:type_name -> backyard.xray.wire.RangeConfig
+	16, // 24: backyard.xray.wire.XHTTP.sessionIDLength:type_name -> backyard.xray.wire.RangeConfig
+	22, // 25: backyard.xray.wire.Balancer.override:type_name -> backyard.xray.wire.Override
+	21, // 26: backyard.xray.wire.Balancer.principle_target:type_name -> backyard.xray.wire.Target
+	23, // 27: backyard.xray.wire.BalancerResponse.balancer:type_name -> backyard.xray.wire.Balancer
+	26, // 28: backyard.xray.wire.ObservationResponse.status:type_name -> backyard.xray.wire.Observation
+	27, // 29: backyard.xray.wire.Observation.status:type_name -> backyard.xray.wire.OutboundStatus
+	30, // [30:30] is the sub-list for method output_type
+	30, // [30:30] is the sub-list for method input_type
+	30, // [30:30] is the sub-list for extension type_name
+	30, // [30:30] is the sub-list for extension extendee
+	0,  // [0:30] is the sub-list for field type_name
 }
 
 func init() { file_internal_xraypb_wire_proto_init() }
@@ -1611,7 +1990,7 @@ func file_internal_xraypb_wire_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_internal_xraypb_wire_proto_rawDesc), len(file_internal_xraypb_wire_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   27,
+			NumMessages:   29,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

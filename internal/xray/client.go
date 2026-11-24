@@ -94,8 +94,12 @@ func Build(s model.Outbound) (*pb.Outbound, error) {
 		if s.XHTTP == nil || !strings.HasPrefix(s.XHTTP.Path, "/") || !map[string]bool{"auto": true, "packet-up": true, "stream-up": true, "stream-one": true}[s.XHTTP.Mode] {
 			return nil, errors.New("invalid_xhttp_settings")
 		}
+		settings, err := buildXHTTP(s.XHTTP)
+		if err != nil {
+			return nil, err
+		}
 		stream.ProtocolName = "splithttp"
-		stream.TransportSettings = []*pb.Transport{{ProtocolName: "splithttp", Settings: typed("xray.transport.internet.splithttp.Config", &pb.XHTTP{Host: s.XHTTP.Host, Path: s.XHTTP.Path, Mode: s.XHTTP.Mode, Headers: s.XHTTP.Headers})}}
+		stream.TransportSettings = []*pb.Transport{{ProtocolName: "splithttp", Settings: typed("xray.transport.internet.splithttp.Config", settings)}}
 	}
 	return &pb.Outbound{Tag: s.Tag, SenderSettings: typed("xray.app.proxyman.SenderConfig", &pb.Sender{StreamSettings: stream}), ProxySettings: proxy}, nil
 }

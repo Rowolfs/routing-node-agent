@@ -1,6 +1,6 @@
 # C4 Context
 
-Текущие реализованные компоненты и связи управления outbound.
+Текущие реализованные компоненты и связи управления outbound. Поддерживается VLESS XHTTP с расширенными transport options; Remnawave остаётся read-only источником Hosts/Nodes.
 
 ```mermaid
 C4Context

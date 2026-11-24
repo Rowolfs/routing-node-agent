@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Routing Agent diagnostic API",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "MVP control plane. Contract maintained manually from handlers; Go net/http has no configured generator."
   },
   "servers": [
@@ -327,6 +327,220 @@
                 "type": "object",
                 "additionalProperties": {
                   "type": "string"
+                }
+              },
+              "extra": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "Normalized Xray 26.6.27 XHTTP options. Profile extra or client Host extra; encrypted alongside the outbound. Separate downloadSettings is explicitly rejected.",
+                "properties": {
+                  "xPaddingKey": {
+                    "type": "string"
+                  },
+                  "xPaddingHeader": {
+                    "type": "string"
+                  },
+                  "xPaddingPlacement": {
+                    "type": "string"
+                  },
+                  "xPaddingMethod": {
+                    "type": "string"
+                  },
+                  "uplinkHTTPMethod": {
+                    "type": "string"
+                  },
+                  "sessionIDPlacement": {
+                    "type": "string"
+                  },
+                  "sessionIDKey": {
+                    "type": "string"
+                  },
+                  "seqPlacement": {
+                    "type": "string"
+                  },
+                  "seqKey": {
+                    "type": "string"
+                  },
+                  "uplinkDataPlacement": {
+                    "type": "string"
+                  },
+                  "uplinkDataKey": {
+                    "type": "string"
+                  },
+                  "sessionIDTable": {
+                    "type": "string"
+                  },
+                  "xPaddingBytes": {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2147483647
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9]+(-[0-9]+)?$"
+                      }
+                    ]
+                  },
+                  "scMaxEachPostBytes": {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2147483647
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9]+(-[0-9]+)?$"
+                      }
+                    ]
+                  },
+                  "scMinPostsIntervalMs": {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2147483647
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9]+(-[0-9]+)?$"
+                      }
+                    ]
+                  },
+                  "scStreamUpServerSecs": {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2147483647
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9]+(-[0-9]+)?$"
+                      }
+                    ]
+                  },
+                  "uplinkChunkSize": {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2147483647
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9]+(-[0-9]+)?$"
+                      }
+                    ]
+                  },
+                  "sessionIDLength": {
+                    "oneOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 2147483647
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9]+(-[0-9]+)?$"
+                      }
+                    ]
+                  },
+                  "noGRPCHeader": {
+                    "type": "boolean"
+                  },
+                  "noSSEHeader": {
+                    "type": "boolean"
+                  },
+                  "xPaddingObfsMode": {
+                    "type": "boolean"
+                  },
+                  "xmux": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "maxConcurrency": {
+                        "oneOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 2147483647
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^[0-9]+(-[0-9]+)?$"
+                          }
+                        ]
+                      },
+                      "maxConnections": {
+                        "oneOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 2147483647
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^[0-9]+(-[0-9]+)?$"
+                          }
+                        ]
+                      },
+                      "cMaxReuseTimes": {
+                        "oneOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 2147483647
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^[0-9]+(-[0-9]+)?$"
+                          }
+                        ]
+                      },
+                      "hMaxRequestTimes": {
+                        "oneOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 2147483647
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^[0-9]+(-[0-9]+)?$"
+                          }
+                        ]
+                      },
+                      "hMaxReusableSecs": {
+                        "oneOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 2147483647
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^[0-9]+(-[0-9]+)?$"
+                          }
+                        ]
+                      },
+                      "hKeepAlivePeriod": {
+                        "type": "integer",
+                        "format": "int64"
+                      }
+                    }
+                  },
+                  "scMaxBufferedPosts": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 0
+                  },
+                  "serverMaxHeaderBytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
                 }
               }
             }

@@ -20,7 +20,21 @@ message VLESS { Endpoint vnext = 1; }
 message Account { string id = 1; string flow = 2; string encryption = 3; }
 message TLS { string server_name = 3; repeated string next_protocol = 4; string fingerprint = 11; repeated string verify_peer_cert_by_name = 17; repeated bytes pinned_peer_cert_sha256 = 22; }
 message Reality { string fingerprint = 21; string server_name = 22; bytes public_key = 23; bytes short_id = 24; string spider_x = 26; repeated int64 spider_y = 27; }
-message XHTTP { string host = 1; string path = 2; string mode = 3; map<string,string> headers = 4; }
+message RangeConfig { int32 from = 1; int32 to = 2; }
+message XmuxConfig { RangeConfig maxConcurrency = 1; RangeConfig maxConnections = 2; RangeConfig cMaxReuseTimes = 3; RangeConfig hMaxRequestTimes = 4; RangeConfig hMaxReusableSecs = 5; int64 hKeepAlivePeriod = 6; }
+message XHTTP {
+ string host = 1; string path = 2; string mode = 3; map<string,string> headers = 4;
+ RangeConfig xPaddingBytes = 5; bool noGRPCHeader = 6; bool noSSEHeader = 7;
+ RangeConfig scMaxEachPostBytes = 8; RangeConfig scMinPostsIntervalMs = 9;
+ int64 scMaxBufferedPosts = 10; RangeConfig scStreamUpServerSecs = 11;
+ XmuxConfig xmux = 12;
+ bool xPaddingObfsMode = 14; string xPaddingKey = 15; string xPaddingHeader = 16;
+ string xPaddingPlacement = 17; string xPaddingMethod = 18; string uplinkHTTPMethod = 19;
+ string sessionIDPlacement = 20; string sessionIDKey = 21; string seqPlacement = 22;
+ string seqKey = 23; string uplinkDataPlacement = 24; string uplinkDataKey = 25;
+ RangeConfig uplinkChunkSize = 26; int32 serverMaxHeaderBytes = 27;
+ string sessionIDTable = 28; RangeConfig sessionIDLength = 29;
+}
 message Stats { uint32 uptime = 10; }
 message BalancerRequest { string tag = 1; }
 message Target { repeated string tag = 1; }

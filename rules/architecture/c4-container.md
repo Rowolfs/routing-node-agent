@@ -1,6 +1,6 @@
 # C4 Container
 
-Текущие реализованные компоненты и связи управления outbound.
+Текущие реализованные компоненты и связи управления outbound. XHTTP extra нормализуются Backend и сериализуются Agent в protobuf Xray 26.6.27; пользовательские JSON-шаблоны Host не применяются.
 
 ```mermaid
 C4Container
