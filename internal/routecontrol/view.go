@@ -14,10 +14,11 @@ func ProbeInboundJSON() map[string]any {
 func ProbeBlockJSON() map[string]any { return map[string]any{"tag": BlockTag, "protocol": "blackhole"} }
 
 type View struct {
-	Routing   json.RawMessage
-	Outbounds map[string]string
-	Inbounds  map[string]string
-	Overrides map[string]string
+	FallbackJSON map[string]json.RawMessage
+	Routing      json.RawMessage
+	Outbounds    map[string]string
+	Inbounds     map[string]string
+	Overrides    map[string]string
 }
 
 // Snapshot validates the last applied policy and service handlers against the
@@ -46,6 +47,16 @@ func (m *Manager) Snapshot(ctx context.Context, owned, base json.RawMessage) (Vi
 	}
 	if v.Inbounds[InboundTag] != xray.InboundHash(m.plan.Inbound) || v.Outbounds[BlockTag] != xray.Hash(m.plan.Block) {
 		return v, errors.New("effective_config_not_ready")
+	}
+	for tag, out := range m.plan.Fallbacks {
+		receipt, owned := m.state.Fallbacks[tag]
+		if !owned || v.Outbounds[tag] != xray.Hash(out) || receipt.Hash != v.Outbounds[tag] {
+			return View{}, errors.New("effective_config_not_ready")
+		}
+	}
+	v.FallbackJSON = map[string]json.RawMessage{}
+	for tag, raw := range m.plan.FallbackJSON {
+		v.FallbackJSON[tag] = append(json.RawMessage{}, raw...)
 	}
 	v.Routing = append(json.RawMessage{}, m.plan.Raw...)
 	v.Overrides = map[string]string{}

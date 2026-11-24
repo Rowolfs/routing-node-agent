@@ -15,6 +15,7 @@ import (
 	"os"
 	"os/exec"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -28,13 +29,15 @@ const ProbePort = 18082
 
 type Compiler struct{ Binary, Assets, WorkDir string }
 type Plan struct {
-	Router    *pb.Typed
-	Inbound   *pb.Inbound
-	Block     *pb.Outbound
-	Tags      []string
-	Balancers []remnawave.Balancer
-	Hash      string
-	Raw       json.RawMessage
+	Fallbacks    map[string]*pb.Outbound
+	FallbackJSON map[string]json.RawMessage
+	Router       *pb.Typed
+	Inbound      *pb.Inbound
+	Block        *pb.Outbound
+	Tags         []string
+	Balancers    []remnawave.Balancer
+	Hash         string
+	Raw          json.RawMessage
 }
 
 func digest(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
@@ -138,6 +141,9 @@ func (c Compiler) Build(ctx context.Context, source remnawave.RouteSource, owned
 		reserved := false
 		if tags, ok := rule["inboundTag"].([]any); ok {
 			for _, tag := range tags {
+				if text, ok := tag.(string); ok && strings.HasPrefix(text, FallbackInboundPrefix) {
+					return Plan{}, errors.New("fallback_rule_conflict")
+				}
 				if tag == InboundTag {
 					reserved = true
 				}
@@ -184,7 +190,7 @@ func (c Compiler) Build(ctx context.Context, source remnawave.RouteSource, owned
 				if selectors, ok := b["selector"].([]any); ok {
 					for _, value := range selectors {
 						prefix, ok := value.(string)
-						if !ok || strings.HasPrefix(ProbePrefix, prefix) || strings.HasPrefix(BlockTag, prefix) {
+						if !ok || strings.HasPrefix(ProbePrefix, prefix) || strings.HasPrefix(BlockTag, prefix) || strings.HasPrefix(FallbackPrefix, prefix) || strings.HasPrefix(prefix, FallbackPrefix) {
 							return Plan{}, errors.New("probe_selector_conflict")
 						}
 					}
@@ -193,6 +199,26 @@ func (c Compiler) Build(ctx context.Context, source remnawave.RouteSource, owned
 				balances = append(balances, b)
 			}
 		}
+	}
+	edges, fallbackRules, fallbackJSON, err := fallbackObjects(balances)
+	if err != nil {
+		return Plan{}, err
+	}
+	// Protected API/probe rules come first, then generated fallback dispatch,
+	// before catch-all user rules that might otherwise send the stream back.
+	boundary := len(system) + 1
+	combined := append([]any{}, rules[:boundary]...)
+	combined = append(combined, fallbackRules...)
+	combined = append(combined, rules[boundary:]...)
+	rules = combined
+	tags = nil
+	for i, item := range rules {
+		rule := item.(map[string]any)
+		delete(rule, "ruleTag")
+		raw, _ := json.Marshal(rule)
+		tag := strings.Join([]string{"BYR", strconv.Itoa(i), digest(raw)[:16]}, "_")
+		rule["ruleTag"] = tag
+		tags = append(tags, tag)
 	}
 	balances = append(balances, map[string]any{"tag": BalancerTag, "selector": []string{ProbePrefix}, "fallbackTag": BlockTag, "strategy": map[string]any{"type": "random"}})
 	route["rules"] = rules
@@ -212,12 +238,24 @@ func (c Compiler) Build(ctx context.Context, source remnawave.RouteSource, owned
 		Balancers []remnawave.Balancer `json:"balancers"`
 	}
 	_ = json.Unmarshal(raw, &list)
-	config := map[string]any{"routing": route, "inbounds": []any{ProbeInboundJSON()}, "outbounds": []any{ProbeBlockJSON()}}
+	outbounds := []any{ProbeBlockJSON()}
+	names := []string{}
+	for tag := range fallbackJSON {
+		names = append(names, tag)
+	}
+	sort.Strings(names)
+	for _, tag := range names {
+		outbounds = append(outbounds, fallbackJSON[tag])
+	}
+	for i := range list.Balancers {
+		list.Balancers[i].FallbackBalancer = edges[list.Balancers[i].Tag]
+	}
+	config := map[string]any{"routing": route, "inbounds": []any{ProbeInboundJSON()}, "outbounds": outbounds}
 	compiled, err := c.compile(ctx, config)
 	if err != nil {
 		return Plan{}, err
 	}
-	plan := Plan{Tags: tags, Balancers: list.Balancers, Hash: digest(raw), Raw: raw}
+	plan := Plan{Fallbacks: map[string]*pb.Outbound{}, FallbackJSON: fallbackJSON, Tags: tags, Balancers: list.Balancers, Hash: digest(raw), Raw: raw}
 	for _, app := range compiled.App {
 		if app.Type == "xray.app.router.Config" {
 			plan.Router = app
@@ -229,6 +267,9 @@ func (c Compiler) Build(ctx context.Context, source remnawave.RouteSource, owned
 		}
 	}
 	for _, out := range compiled.Outbound {
+		if _, ok := fallbackJSON[out.Tag]; ok {
+			plan.Fallbacks[out.Tag] = out
+		}
 		if out.Tag == BlockTag {
 			plan.Block = out
 		}

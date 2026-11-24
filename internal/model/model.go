@@ -59,31 +59,33 @@ type Event struct {
 	Outcome      string    `json:"outcome"`
 }
 type Balancer struct {
-	FallbackTag string   `json:"fallback_tag,omitempty"`
-	Tag         string   `json:"tag"`
-	Selector    []string `json:"selector"`
-	Strategy    string   `json:"strategy"`
-	Selected    []string `json:"selected"`
-	Override    string   `json:"override,omitempty"`
+	FallbackBalancer string   `json:"fallback_balancer,omitempty"`
+	FallbackTag      string   `json:"fallback_tag,omitempty"`
+	Tag              string   `json:"tag"`
+	Selector         []string `json:"selector"`
+	Strategy         string   `json:"strategy"`
+	Selected         []string `json:"selected"`
+	Override         string   `json:"override,omitempty"`
 }
 type Report struct {
-	BaseOutboundTags     []string   `json:"base_outbound_tags"`
-	RoutingReady         bool       `json:"routing_ready"`
-	RoutingHash          string     `json:"routing_hash,omitempty"`
-	ProbeReady           bool       `json:"probe_ready"`
-	NodeID               string     `json:"node_id"`
-	Revision             int64      `json:"revision"`
-	ObservedAt           time.Time  `json:"observed_at"`
-	GRPCReady            bool       `json:"grpc_ready"`
-	Uptime               uint32     `json:"xray_uptime"`
-	BaseHash             string     `json:"base_hash"`
-	Balancers            []Balancer `json:"balancers"`
-	Results              []Result   `json:"results"`
-	ManagedTags          []string   `json:"managed_tags"`
-	RuntimeTags          []string   `json:"runtime_tags"`
-	Error                string     `json:"error,omitempty"`
-	Events               []Event    `json:"events"`
-	ObservatorySelectors []string   `json:"observatory_selectors"`
+	BalancerFallbackReady bool       `json:"balancer_fallback_ready,omitempty"`
+	BaseOutboundTags      []string   `json:"base_outbound_tags"`
+	RoutingReady          bool       `json:"routing_ready"`
+	RoutingHash           string     `json:"routing_hash,omitempty"`
+	ProbeReady            bool       `json:"probe_ready"`
+	NodeID                string     `json:"node_id"`
+	Revision              int64      `json:"revision"`
+	ObservedAt            time.Time  `json:"observed_at"`
+	GRPCReady             bool       `json:"grpc_ready"`
+	Uptime                uint32     `json:"xray_uptime"`
+	BaseHash              string     `json:"base_hash"`
+	Balancers             []Balancer `json:"balancers"`
+	Results               []Result   `json:"results"`
+	ManagedTags           []string   `json:"managed_tags"`
+	RuntimeTags           []string   `json:"runtime_tags"`
+	Error                 string     `json:"error,omitempty"`
+	Events                []Event    `json:"events"`
+	ObservatorySelectors  []string   `json:"observatory_selectors"`
 }
 
 func Clone[T any](value T) T {

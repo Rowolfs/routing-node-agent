@@ -78,7 +78,7 @@ func assembleEffective(base map[string]json.RawMessage, view routecontrol.View, 
 	actualIn := []json.RawMessage{}
 	for _, out := range outs {
 		tag := tagOf(out)
-		if tag == routecontrol.BlockTag {
+		if tag == routecontrol.BlockTag || view.FallbackJSON[tag] != nil {
 			continue
 		}
 		if _, exists := view.Outbounds[tag]; exists {
@@ -112,6 +112,15 @@ func assembleEffective(base map[string]json.RawMessage, view routecontrol.View, 
 	block, _ := json.Marshal(routecontrol.ProbeBlockJSON())
 	actualOut = append(actualOut, block)
 	representedOut[routecontrol.BlockTag] = true
+	services := []string{}
+	for tag := range view.FallbackJSON {
+		services = append(services, tag)
+	}
+	sort.Strings(services)
+	for _, tag := range services {
+		actualOut = append(actualOut, view.FallbackJSON[tag])
+		representedOut[tag] = true
+	}
 	for _, in := range ins {
 		tag := tagOf(in)
 		if tag == routecontrol.InboundTag {

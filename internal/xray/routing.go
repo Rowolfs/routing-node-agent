@@ -4,8 +4,10 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	pb "github.com/Rowolfs/routing-node-agent/internal/xraypb"
 	"google.golang.org/protobuf/proto"
+	"regexp"
 )
 
 func InboundHash(v *pb.Inbound) string {
@@ -54,4 +56,13 @@ func (c *Client) ProbeRoute(ctx context.Context) (string, error) {
 	r := &pb.RouteContext{}
 	err := c.invoke(ctx, "/xray.app.router.command.RoutingService/TestRoute", &pb.TestRouteRequest{RoutingContext: &pb.RouteContext{InboundTag: "BACKYARD_PROBE_SOCKS", Network: 2, TargetPort: 443, TargetDomain: "www.gstatic.com"}}, r)
 	return r.OutboundTag, err
+}
+
+var fallbackTagPattern = regexp.MustCompile(`^BYR_FB_[0-9a-f]{24}$`)
+
+func (c *Client) RemoveFallback(ctx context.Context, tag string) error {
+	if !fallbackTagPattern.MatchString(tag) {
+		return errors.New("invalid_fallback_tag")
+	}
+	return c.invoke(ctx, "/xray.app.proxyman.command.HandlerService/RemoveOutbound", &pb.RemoveRequest{Tag: tag}, &pb.Empty{})
 }

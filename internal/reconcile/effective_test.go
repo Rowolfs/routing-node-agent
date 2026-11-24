@@ -2,6 +2,7 @@ package reconcile
 
 import (
 	"encoding/json"
+	"github.com/Rowolfs/routing-node-agent/internal/model"
 	"github.com/Rowolfs/routing-node-agent/internal/routecontrol"
 	"github.com/Rowolfs/routing-node-agent/internal/xray"
 	"strings"
@@ -57,5 +58,19 @@ func TestEffectiveProjectionUsesInstalledOwnerInsteadOfDesired(t *testing.T) {
 	got, err = assembleEffective(base(), view, owners, old)
 	if err != nil || len(got.ManagedTags) != 0 || len(got.PendingTags) != 1 {
 		t.Fatal("missing outbound presented as applied")
+	}
+}
+
+func TestEffectiveViewIncludesInternalFallbackOnce(t *testing.T) {
+	var base map[string]json.RawMessage
+	_ = json.Unmarshal([]byte(`{"inbounds":[],"outbounds":[{"tag":"BYR_FB_test","protocol":"loopback"}],"routing":{}}`), &base)
+	raw := json.RawMessage(`{"tag":"BYR_FB_test","protocol":"loopback","settings":{"inboundTag":"BYR_FBI_test"}}`)
+	view := routecontrol.View{Routing: json.RawMessage(`{"rules":[]}`), Outbounds: map[string]string{"BYR_FB_test": "hash"}, Inbounds: map[string]string{}, FallbackJSON: map[string]json.RawMessage{"BYR_FB_test": raw}}
+	got, err := assembleEffective(base, view, map[string]Owner{}, model.Desired{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Count(string(got.Config), `"tag":"BYR_FB_test"`) != 1 || len(got.UnrepresentedOutbounds) != 0 {
+		t.Fatal("helper duplicated or missing from effective config")
 	}
 }

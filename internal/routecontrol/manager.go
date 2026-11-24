@@ -19,10 +19,11 @@ type Receipt struct {
 	Hash string `json:"hash"`
 }
 type State struct {
-	Router *pb.Typed `json:"router,omitempty"`
-	Tags   []string  `json:"tags"`
-	Hash   string    `json:"hash"`
-	Probe  *Receipt  `json:"probe,omitempty"`
+	Fallbacks map[string]Receipt `json:"fallbacks,omitempty"`
+	Router    *pb.Typed          `json:"router,omitempty"`
+	Tags      []string           `json:"tags"`
+	Hash      string             `json:"hash"`
+	Probe     *Receipt           `json:"probe,omitempty"`
 }
 type Manager struct {
 	mu        sync.Mutex
@@ -46,6 +47,14 @@ func New(compiler Compiler, client, recovery *xray.Client, path string) (*Manage
 		}
 	} else if !os.IsNotExist(err) {
 		return nil, errors.New("routing_journal_unavailable")
+	}
+	if m.state.Fallbacks == nil {
+		m.state.Fallbacks = map[string]Receipt{}
+	}
+	for tag, r := range m.state.Fallbacks {
+		if !validFallbackReceipt(tag, r) {
+			return nil, errors.New("invalid_routing_journal")
+		}
 	}
 	return m, nil
 }
@@ -139,6 +148,9 @@ func (m *Manager) Ensure(ctx context.Context, source remnawave.RouteSource, owne
 			return snapshot, "", errors.New("probe_block_failed")
 		}
 	}
+	if err = m.ensureFallbacks(ctx, blocks); err != nil {
+		return snapshot, "", err
+	}
 	inbound, err := m.Client.Inbounds(ctx)
 	if err != nil {
 		return snapshot, "", err
@@ -202,6 +214,9 @@ func (m *Manager) Ensure(ctx context.Context, source remnawave.RouteSource, owne
 	inbound, err = m.Client.Inbounds(ctx)
 	if err != nil || inbound[InboundTag] != xray.InboundHash(plan.Inbound) {
 		return snapshot, "", errors.New("probe_inbound_failed")
+	}
+	if err = m.cleanupFallbacks(ctx); err != nil {
+		return snapshot, "", err
 	}
 	if err = m.cleanup(ctx); err != nil {
 		return snapshot, "", err

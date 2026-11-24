@@ -14,6 +14,7 @@ import (
 	"github.com/Rowolfs/routing-node-agent/internal/model"
 	"github.com/Rowolfs/routing-node-agent/internal/remnawave"
 	"github.com/Rowolfs/routing-node-agent/internal/xray"
+	pb "github.com/Rowolfs/routing-node-agent/internal/xraypb"
 	"golang.org/x/net/proxy"
 	"io"
 	"math/big"
@@ -299,6 +300,138 @@ func TestNativeOwnedRoutingBootstrapAndRecovery(t *testing.T) {
 	}
 	if _, _, err := client.Balancer(context.Background(), "extra-pool"); err == nil {
 		t.Fatal("deleted pool remains in runtime")
+	}
+
+	// Logical A -> B/C fallbacks are compiled into internal loopback handlers.
+	// The client still issues the same HTTP request through the original SOCKS.
+	chainPolicy := func(a, b string) json.RawMessage {
+		groups := []any{}
+		for _, name := range []string{"A", "B", "C"} {
+			g := map[string]any{"tag": name, "selector": []string{"NO_OBSERVE-" + name + "-"}, "strategy": map[string]any{"type": "random"}, "fallbackTag": "BLOCK"}
+			target := ""
+			if name == "A" {
+				target = a
+			}
+			if name == "B" {
+				target = b
+			}
+			if target != "" {
+				delete(g, "fallbackTag")
+				g[fallbackMetadata] = target
+			}
+			groups = append(groups, g)
+		}
+		raw, _ := json.Marshal(map[string]any{"rules": []any{map[string]any{"type": "field", "network": "tcp", "balancerTag": "A"}}, "balancers": groups})
+		return raw
+	}
+	inboundsBefore, _ := client.Inbounds(context.Background())
+	wanted, err := restored.Compiler.Build(context.Background(), source, chainPolicy("B", ""))
+	if err != nil || len(wanted.Fallbacks) != 1 {
+		t.Fatal("logical fallback compilation failed", err)
+	}
+	var alias string
+	for tag, out := range wanted.Fallbacks {
+		alias = tag
+		if err = client.AddRaw(context.Background(), out); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// An unknown preexisting handler is not adopted, even with the expected hash.
+	if _, _, err = restored.Ensure(context.Background(), source, chainPolicy("B", "")); err == nil || err.Error() != "fallback_ownership_conflict" {
+		t.Fatal("foreign fallback adopted", err)
+	}
+	if inventory, _ := client.List(context.Background()); inventory[alias] == "" {
+		t.Fatal("foreign fallback was removed")
+	}
+	if err = client.RemoveFallback(context.Background(), alias); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err = restored.Ensure(context.Background(), source, chainPolicy("B", "")); err != nil {
+		t.Fatal(err)
+	}
+	inboundsAfter, _ := client.Inbounds(context.Background())
+	if len(inboundsBefore) != len(inboundsAfter) {
+		t.Fatal("fallback unexpectedly opened another ingress")
+	}
+	var installed State
+	data, _ = os.ReadFile(restored.Path)
+	_ = json.Unmarshal(data, &installed)
+	if len(installed.Fallbacks) != 1 {
+		t.Fatal("fallback ownership is not durable")
+	}
+	addMember := func(name string) *pb.Outbound {
+		t.Helper()
+		tag := "NO_OBSERVE-" + name + "--BYR-33333333333343338333333333333333"
+		compiled, err := restored.Compiler.compile(context.Background(), map[string]any{"outbounds": []any{map[string]any{"tag": tag, "protocol": "freedom", "settings": freedomSettings}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = client.AddRaw(context.Background(), compiled.Outbound[0]); err != nil {
+			t.Fatal(err)
+		}
+		return compiled.Outbound[0]
+	}
+	bMember := addMember("B")
+	if !request(userPort) {
+		t.Fatal("empty A did not reach healthy B through loopback")
+	}
+	if _, _, err = restored.Ensure(context.Background(), source, chainPolicy("C", "")); err != nil {
+		t.Fatal(err)
+	}
+	if request(userPort) {
+		t.Fatal("retargeting A still uses old healthy B")
+	}
+	cMember := addMember("C")
+	if !request(userPort) {
+		t.Fatal("retargeted A cannot reach healthy C")
+	}
+	if _, _, err = restored.Ensure(context.Background(), source, chainPolicy("B", "A")); err == nil || err.Error() != "balancer_fallback_cycle" {
+		t.Fatal("cycle accepted by Agent", err)
+	}
+	if !request(userPort) {
+		t.Fatal("rejected cycle damaged previous route")
+	}
+	if err = client.Remove(context.Background(), bMember.Tag); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err = restored.Ensure(context.Background(), source, chainPolicy("B", "C")); err != nil {
+		t.Fatal(err)
+	}
+	if !request(userPort) || len(restored.state.Fallbacks) != 2 {
+		t.Fatal("A -> B -> C chain failed")
+	}
+	view, err = restored.Snapshot(context.Background(), chainPolicy("B", "C"), source.Routing)
+	if err != nil || len(view.FallbackJSON) != 2 || strings.Contains(string(view.Routing), fallbackMetadata) {
+		t.Fatal("effective fallback JSON incorrect", err)
+	}
+	// Both a controller restart and a genuine core restart preserve the chain.
+	restored, err = New(Compiler{Binary: binary}, client, recovery, restored.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err = restored.Ensure(context.Background(), source, chainPolicy("B", "C")); err != nil || !request(userPort) {
+		t.Fatal("controller restart lost fallback", err)
+	}
+	stop()
+	start()
+	ready()
+	if err = client.AddRaw(context.Background(), cMember); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err = restored.Ensure(context.Background(), source, chainPolicy("B", "C")); err != nil || !request(userPort) {
+		t.Fatal("core restart lost fallback", err)
+	}
+	if _, _, err = restored.Ensure(context.Background(), source, chainPolicy("", "")); err != nil {
+		t.Fatal(err)
+	}
+	inventory, _ = client.List(context.Background())
+	for tag := range inventory {
+		if strings.HasPrefix(tag, FallbackPrefix) {
+			t.Fatal("obsolete fallback handler remains")
+		}
+	}
+	if len(restored.state.Fallbacks) != 0 {
+		t.Fatal("obsolete ownership remains")
 	}
 
 }

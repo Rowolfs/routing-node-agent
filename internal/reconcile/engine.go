@@ -235,6 +235,7 @@ func (e *Engine) RunOnce(ctx context.Context) {
 			return
 		}
 		r.RoutingReady = true
+		r.BalancerFallbackReady = true
 		r.RoutingHash = hash
 		r.ProbeReady = true
 	}
@@ -263,7 +264,10 @@ func (e *Engine) RunOnce(ctx context.Context) {
 			r.Error = xray.Code(err)
 			return
 		}
-		group := model.Balancer{FallbackTag: b.FallbackTag, Tag: b.Tag, Selector: b.Selector, Strategy: model.CanonicalStrategy(b.Strategy.Type), Selected: append([]string{}, selected...), Override: override}
+		group := model.Balancer{FallbackBalancer: b.FallbackBalancer, FallbackTag: b.FallbackTag, Tag: b.Tag, Selector: b.Selector, Strategy: model.CanonicalStrategy(b.Strategy.Type), Selected: append([]string{}, selected...), Override: override}
+		if b.FallbackBalancer != "" {
+			group.FallbackTag = ""
+		}
 		r.Balancers = append(r.Balancers, group)
 		groups[b.Tag] = group
 	}

@@ -772,6 +772,10 @@
                 },
                 "fallback_tag": {
                   "type": "string"
+                },
+                "fallback_balancer": {
+                  "type": "string",
+                  "description": "Logical fallback group; physical service tag is hidden from this report."
                 }
               }
             }
@@ -865,6 +869,10 @@
               "type": "string"
             },
             "description": "Static outbound tags reported by the current Node base JSON; required for balancer mutations."
+          },
+          "balancer_fallback_ready": {
+            "type": "boolean",
+            "description": "Agent supports automatic logical balancer fallbacks and owns their lifecycle."
           }
         }
       },
