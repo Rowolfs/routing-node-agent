@@ -27,6 +27,11 @@ type Prober interface {
 
 func New(token string, source Source, engine *reconcile.Engine, diagnostic ...Prober) http.Handler {
 	mux := http.NewServeMux()
+	if len(diagnostic) > 0 {
+		if validator, ok := diagnostic[0].(ruleValidator); ok {
+			mountRuleValidation(mux, token, validator)
+		}
+	}
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		respond(w, 200, map[string]string{"status": "ok", "mode": "reconciliation"})
 	})

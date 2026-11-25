@@ -251,6 +251,59 @@
           }
         }
       }
+    },
+    "/v1/rules/validate": {
+      "post": {
+        "operationId": "validateRoutingRule",
+        "security": [
+          {
+            "agentToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "rule"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "rule": {
+                    "type": "object",
+                    "description": "Native RuleObject conditions without targets; maximum 64 KiB"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Compiled with installed Xray; no runtime/state mutations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "valid": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid conditions or native compile failed"
+          },
+          "401": {
+            "description": "Agent Bearer required"
+          }
+        }
+      }
     }
   },
   "components": {

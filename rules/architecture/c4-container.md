@@ -5,13 +5,14 @@
 ```mermaid
 C4Container
   System_Boundary(system, "Routing Agent / Docker Compose") {
-    Container(agent, "agent", "Go / gRPC", "Reconciliation, REST diagnostics, polling")
+    Container(agent, "agent", "Go / gRPC", "Reconciliation, диагностика, native validation, polling")
     ContainerDb(journal, "Локальный журнал", "JSON / fsync / 0600", "Принятая ревизия и ownership receipts")
   }
   System_Ext(panel, "Routing Panel", "Desired state и отчёты")
   System_Ext(node, "Remnawave Node 2.8.0", "Базовый get-config")
   System_Ext(xray, "Рабочий Xray", "Выполняет маршрутизацию")
   Rel(agent, journal, "Атомарно сохраняет перед изменениями", "Filesystem")
+  Rel(panel, agent, "POST /v1/rules/validate без изменения runtime", "HTTP / loopback / Bearer")
   Rel(agent, panel, "GET desired / POST report каждые 5s", "HTTP / loopback / Bearer")
   Rel(agent, node, "Читает balancers и статические теги", "Abstract Unix HTTP")
   Rel(agent, xray, "Сверяет и применяет управляемые outbound", "gRPC / abstract Unix socket")
@@ -28,3 +29,5 @@ C4Container
 Управление балансировщиками: Backend хранит определения групп, выделяет изолированные наблюдаемые namespaces и атомарно сохраняет ревизии routing. Agent применяет стратегию/fallback существующим контроллером; общий observatory обнаруживает членов всех групп. Панель отделяет цели маршрутизации от групп и разрешает назначения после подтверждения применённого определения.
 
 Логический fallback между группами: UI показывает только выбор target, Backend хранит и проверяет ациклический граф. Agent автоматически создаёт loopback outbound и виртуальное dispatch-правило, сохраняет ownership receipts и очищает устаревшие переходы. Новых сетевых listeners нет.
+
+Rules: Backend хранит зашифрованный независимый каталог и versioned snapshots назначений. Draft и DnD применяются только атомарным Save RunNode. Agent предоставляет read-only native validation; полный routing заменяется существующим контроллером, сохраняя API/PROBE сверху и DEFAULT последним. Редактор порядка не добавлен.

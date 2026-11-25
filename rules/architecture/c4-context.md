@@ -10,6 +10,7 @@ C4Context
   System_Ext(remna, "Remnawave Node 2.8.0", "Базовая конфигурация RunNode")
   System_Ext(xray, "Xray 26.6.27", "Работающая маршрутизация")
   Rel(admin, app, "Разворачивает", "SSH / Compose")
+  Rel(peer, app, "Проверяет условия Rules без применения", "HTTP / loopback / Bearer")
   Rel(app, peer, "Получает desired state и отправляет отчёты", "HTTP / loopback / Bearer")
   Rel(app, remna, "Читает get-config", "HTTP / abstract Unix socket")
   Rel(app, xray, "Stats, List, Add, Remove, BalancerInfo", "gRPC / abstract Unix socket")
@@ -26,3 +27,5 @@ C4Context
 Управление балансировщиками: Backend хранит определения групп, выделяет изолированные наблюдаемые namespaces и атомарно сохраняет ревизии routing. Agent применяет стратегию/fallback существующим контроллером; общий observatory обнаруживает членов всех групп. Панель отделяет цели маршрутизации от групп и разрешает назначения после подтверждения применённого определения.
 
 Логический fallback между группами: UI показывает только выбор target, Backend хранит и проверяет ациклический граф. Agent автоматически создаёт loopback outbound и виртуальное dispatch-правило, сохраняет ownership receipts и очищает устаревшие переходы. Новых сетевых listeners нет.
+
+Rules: Backend хранит зашифрованный независимый каталог и versioned snapshots назначений. Draft и DnD применяются только атомарным Save RunNode. Agent предоставляет read-only native validation; полный routing заменяется существующим контроллером, сохраняя API/PROBE сверху и DEFAULT последним. Редактор порядка не добавлен.
