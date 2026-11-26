@@ -26,21 +26,23 @@ type State struct {
 	Probe     *Receipt           `json:"probe,omitempty"`
 }
 type Manager struct {
-	mu        sync.Mutex
-	Compiler  Compiler
-	Client    *xray.Client
-	Recovery  *xray.Client
-	Path      string
-	state     State
-	plan      *Plan
-	key       string
-	failedKey string
-	failedAt  time.Time
-	Target    string
+	mu               sync.Mutex
+	Compiler         Compiler
+	Client           *xray.Client
+	Recovery         *xray.Client
+	Path             string
+	state            State
+	plan             *Plan
+	key              string
+	failedKey        string
+	failedAt         time.Time
+	SpeedDownloadURL string
+	SpeedUploadURL   string
+	Target           string
 }
 
 func New(compiler Compiler, client, recovery *xray.Client, path string) (*Manager, error) {
-	m := &Manager{Compiler: compiler, Client: client, Recovery: recovery, Path: path, Target: "https://www.gstatic.com/generate_204"}
+	m := &Manager{Compiler: compiler, Client: client, Recovery: recovery, Path: path, SpeedDownloadURL: "https://speed.cloudflare.com/__down?bytes=67108864", SpeedUploadURL: "https://speed.cloudflare.com/__up", Target: "https://www.gstatic.com/generate_204"}
 	if b, err := os.ReadFile(path); err == nil {
 		if json.Unmarshal(b, &m.state) != nil {
 			return nil, errors.New("invalid_routing_journal")

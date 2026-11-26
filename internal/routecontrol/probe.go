@@ -19,7 +19,7 @@ import (
 )
 
 func (m *Manager) Probe(ctx context.Context, request model.ProbeRequest) (result model.ProbeResult, err error) {
-	if request.Kind != "http" && request.Kind != "tcp" {
+	if request.Kind != "http" && request.Kind != "tcp" && request.Kind != "speed" {
 		return result, errors.New("invalid_probe_kind")
 	}
 	if !m.mu.TryLock() {
@@ -27,7 +27,11 @@ func (m *Manager) Probe(ctx context.Context, request model.ProbeRequest) (result
 	}
 	defer m.mu.Unlock()
 	result = model.ProbeResult{Kind: request.Kind, CheckedAt: time.Now().UTC(), Status: "failed"}
-	ctx, cancel := context.WithTimeout(ctx, 12*time.Second)
+	budget := 12 * time.Second
+	if request.Kind == "speed" {
+		budget = 40 * time.Second
+	}
+	ctx, cancel := context.WithTimeout(ctx, budget)
 	defer cancel()
 	if request.Kind == "tcp" {
 		s := request.Outbound
@@ -113,6 +117,20 @@ func (m *Manager) Probe(ctx context.Context, request model.ProbeRequest) (result
 	}
 	transport := &http.Transport{DialContext: d.(proxy.ContextDialer).DialContext, DisableKeepAlives: true, TLSHandshakeTimeout: 4 * time.Second, ResponseHeaderTimeout: 7 * time.Second, TLSClientConfig: &tls.Config{MinVersion: tls.VersionTLS12}}
 	defer transport.CloseIdleConnections()
+	if request.Kind == "speed" {
+		transport.DisableKeepAlives = false
+		transport.DisableCompression = true
+		client := &http.Client{Transport: transport, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+		start := time.Now()
+		result.Speed = m.measureSpeed(ctx, client)
+		result.DurationMS = time.Since(start).Milliseconds()
+		if result.Speed.Download.Status == "ok" && result.Speed.Upload.Status == "ok" {
+			result.Status = "ok"
+		} else {
+			result.Error = "speed_test_failed"
+		}
+		return result, nil
+	}
 	client := &http.Client{Transport: transport, Timeout: 8 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, m.Target, nil)
 	start := time.Now()

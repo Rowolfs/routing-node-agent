@@ -84,7 +84,7 @@ func main() {
 		slog.Error("control_plane_configuration_failed")
 		os.Exit(1)
 	}
-	srv := &http.Server{Addr: addr, Handler: server.New(token, source, engine, manager), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 35 * time.Second, IdleTimeout: 30 * time.Second}
+	srv := &http.Server{Addr: addr, Handler: server.New(token, source, engine, manager), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 55 * time.Second, IdleTimeout: 30 * time.Second}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 	go engine.Run(ctx)

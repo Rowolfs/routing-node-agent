@@ -168,7 +168,8 @@
                     "type": "string",
                     "enum": [
                       "http",
-                      "tcp"
+                      "tcp",
+                      "speed"
                     ]
                   },
                   "outbound": {
@@ -1174,6 +1175,9 @@
           },
           "stale": {
             "type": "boolean"
+          },
+          "speed": {
+            "$ref": "#/components/schemas/SpeedResult"
           }
         }
       },
@@ -1239,6 +1243,62 @@
             "items": {
               "type": "string"
             }
+          }
+        }
+      },
+      "TransferResult": {
+        "type": "object",
+        "required": [
+          "status",
+          "bytes",
+          "duration_ms",
+          "mbps",
+          "limited"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "failed"
+            ]
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 67108864
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "mbps": {
+            "type": "number",
+            "minimum": 0
+          },
+          "limited": {
+            "type": "boolean"
+          },
+          "http_status": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "SpeedResult": {
+        "type": "object",
+        "required": [
+          "download",
+          "upload"
+        ],
+        "properties": {
+          "download": {
+            "$ref": "#/components/schemas/TransferResult"
+          },
+          "upload": {
+            "$ref": "#/components/schemas/TransferResult"
           }
         }
       }
