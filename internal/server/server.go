@@ -30,6 +30,7 @@ func New(token string, source Source, engine *reconcile.Engine, diagnostic ...Pr
 	if len(diagnostic) > 0 {
 		if tester, ok := diagnostic[0].(routeTester); ok {
 			mountRouteTester(mux, token, tester)
+			mountInboundCatalog(mux, token, source, tester)
 		}
 		if validator, ok := diagnostic[0].(ruleValidator); ok {
 			mountRuleValidation(mux, token, validator)

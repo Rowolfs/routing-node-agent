@@ -37,3 +37,5 @@ Rules: Backend хранит зашифрованный независимый к
 Тестер сопоставляет собственный fallback outbound с исходной и резервной группами по подтверждённому применённому плану агента и runtime ownership; панель показывает направление перехода, не предполагая конечный Host.
 
 Самостоятельные outbound: UI → атомарный Save Backend (refs → assignment tags, проверка ссылок Rules) → desired Agent → ownership reconciliation → Xray Add/Remove. В БД и desired balancer="@outbound", в runtime нет такой группы; standalone tags не входят в selectors. См. [контракт](../api/outbounds.md).
+
+Правило из inbound: Dashboard запрашивает metadata Backend → Agent; Agent пересекает base Node inbounds с runtime HandlerService и исключает служебные входы. В браузер идут только tag/protocol. Выбор сохраняет обычный RuleTemplate; применение остаётся прежним атомарным Save. См. [контракт](../api/inbound-rules.md).
