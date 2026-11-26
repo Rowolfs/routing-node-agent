@@ -15,7 +15,9 @@ type RouteTestRequest struct {
 	VlessRoute uint32            `json:"vless_route,omitempty"`
 }
 type RouteTestResult struct {
-	Outbound   string   `json:"outbound"`
-	Groups     []string `json:"outbound_groups"`
-	Transition bool     `json:"transition"`
+	Outbound     string   `json:"outbound"`
+	Groups       []string `json:"outbound_groups"`
+	Transition   bool     `json:"transition"`
+	FallbackFrom string   `json:"fallback_from,omitempty"`
+	FallbackTo   string   `json:"fallback_to,omitempty"`
 }

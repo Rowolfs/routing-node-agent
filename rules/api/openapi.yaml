@@ -370,6 +370,14 @@
                     },
                     "transition": {
                       "type": "boolean"
+                    },
+                    "fallback_from": {
+                      "type": "string",
+                      "description": "Source balancer of an owned fallback in the confirmed applied agent plan"
+                    },
+                    "fallback_to": {
+                      "type": "string",
+                      "description": "Destination balancer of that transition; not a final outbound selection"
                     }
                   }
                 }
