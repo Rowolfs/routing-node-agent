@@ -907,7 +907,8 @@
                   "format": "uuid"
                 },
                 "balancer": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Balancer tag, or reserved @outbound for a standalone managed outbound"
                 },
                 "outbound": {
                   "$ref": "#/components/schemas/Outbound"
@@ -1093,6 +1094,10 @@
           "balancer_fallback_ready": {
             "type": "boolean",
             "description": "Agent supports automatic logical balancer fallbacks and owns their lifecycle."
+          },
+          "standalone_ready": {
+            "type": "boolean",
+            "description": "Agent supports owned standalone outbounds with balancer=@outbound and zero selector membership"
           }
         }
       },

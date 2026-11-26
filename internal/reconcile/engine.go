@@ -236,6 +236,7 @@ func (e *Engine) RunOnce(ctx context.Context) {
 		}
 		r.RoutingReady = true
 		r.BalancerFallbackReady = true
+		r.StandaloneReady = true
 		r.RoutingHash = hash
 		r.ProbeReady = true
 	}
@@ -319,7 +320,8 @@ func (e *Engine) RunOnce(ctx context.Context) {
 		result := model.Result{ID: a.ID, Tag: a.Outbound.Tag, Hash: hash, Status: "applied", Health: "unknown"}
 		safe := !static[a.Outbound.Tag]
 		group, exists := groups[a.Balancer]
-		safe = safe && exists && group.Override == ""
+		standalone := a.Balancer == model.StandaloneGroup
+		safe = safe && (standalone || (exists && group.Override == ""))
 		matches := 0
 		for _, g := range snapshot.Balancers {
 			for _, prefix := range g.Selector {
@@ -332,9 +334,9 @@ func (e *Engine) RunOnce(ctx context.Context) {
 				}
 			}
 		}
-		safe = safe && matches == 1
+		safe = safe && ((!standalone && matches == 1) || (standalone && matches == 0))
 		observerMismatch := false
-		if group.Strategy == "leastPing" || group.Strategy == "leastLoad" {
+		if !standalone && (group.Strategy == "leastPing" || group.Strategy == "leastLoad") {
 			observed := false
 			for _, prefix := range snapshot.ObservatorySelectors {
 				if strings.HasPrefix(a.Outbound.Tag, prefix) {
@@ -433,7 +435,7 @@ func (e *Engine) RunOnce(ctx context.Context) {
 		}
 		if h := health[a.Outbound.Tag]; h != "" {
 			result.Health = h
-		} else {
+		} else if !standalone {
 			selected, _, _ := e.runtime.Balancer(ctx, a.Balancer)
 			for _, tag := range selected {
 				if tag == a.Outbound.Tag {

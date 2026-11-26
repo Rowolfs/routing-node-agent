@@ -32,6 +32,9 @@ type XHTTP struct {
 	Headers map[string]string `json:"headers,omitempty"`
 	Extra   json.RawMessage   `json:"extra,omitempty"`
 }
+
+const StandaloneGroup = "@outbound"
+
 type Assignment struct {
 	ID       string   `json:"id"`
 	HostID   string   `json:"host_id"`
@@ -68,6 +71,7 @@ type Balancer struct {
 	Override         string   `json:"override,omitempty"`
 }
 type Report struct {
+	StandaloneReady       bool       `json:"standalone_ready,omitempty"`
 	BalancerFallbackReady bool       `json:"balancer_fallback_ready,omitempty"`
 	BaseOutboundTags      []string   `json:"base_outbound_tags"`
 	RoutingReady          bool       `json:"routing_ready"`
