@@ -12,6 +12,9 @@ services:
       XRAY_COMPILER: /opt/backyard/runtime/xray
       XRAY_ASSETS: /opt/backyard/runtime
       SSL_CERT_FILE: /opt/backyard/runtime/ca-certificates.crt
+      SECRET_KEY: "${SECRET_KEY:-}"
+      SECRET_KEY_FILE: "${SECRET_KEY_FILE:-}"
+      NODE_PORT: "${NODE_PORT:-}"
       NODE_ID: "${NODE_ID:-}"
       PANEL_URL: "${PANEL_URL:-http://127.0.0.1:${PANEL_PORT:-18080}}"
       CONTROL_CA_FILE: "${CONTROL_CA_FILE:-}"

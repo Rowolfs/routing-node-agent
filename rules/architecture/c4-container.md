@@ -12,8 +12,8 @@ C4Container
   System_Ext(node, "Remnawave Node 2.8.0", "Базовый get-config")
   System_Ext(xray, "Рабочий Xray", "Выполняет маршрутизацию")
   Rel(agent, journal, "Атомарно сохраняет перед изменениями", "Filesystem")
-  Rel(panel, agent, "POST /v1/rules/validate без изменения runtime", "HTTPS / pull / node-scoped Bearer")
-  Rel(agent, panel, "GET desired / POST report каждые 5s", "HTTPS / pull / node-scoped Bearer")
+  Rel(panel, agent, "POST /v1/rules/validate без изменения runtime", "mTLS / TLS 1.3")
+  Rel(panel, agent, "POST desired / GET runtime каждые 5s", "mTLS / TLS 1.3")
   Rel(agent, node, "Читает balancers и статические теги", "Abstract Unix HTTP")
   Rel(agent, xray, "Сверяет и применяет управляемые outbound", "gRPC / abstract Unix socket")
 ```
@@ -46,3 +46,5 @@ Speed probe: UI → Backend → Agent → существующий PROBE SOCKS/X
 
 
 Несколько RunNodes: центральная Panel ↔ исходящий verified HTTPS pull каждого Agent (отдельный node-scoped Bearer). Desired/report/bootstrap остаются durable; диагностика идёт через ограниченный in-memory command relay. Входящие Agent URL не используются; локальный bootstrap совместим. См. [ADR 0004](../decisions/0004-remote-agent-pull.md) и [контракт](../api/remote-agents.md).
+
+Основной onboarding: [ADR 0005](../decisions/0005-agent-mtls-secret-key.md). Panel инициирует mTLS к каждой RunNode; SECRET_KEY задаёт node/server identity, клиентский private key остаётся в Backend. Provision API выдаёт действующий ключ установщику; encrypted credentials в PostgreSQL. Direct worker передаёт durable desired и получает наблюдённый report; старые pull/local подключения совместимы.

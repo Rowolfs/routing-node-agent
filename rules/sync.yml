@@ -1,6 +1,7 @@
 api:
   paths:
     - "internal/control/remote.go"
+    - "internal/agenttls/**"
     - "internal/server/**"
     - "internal/model/**"
   generate: ""

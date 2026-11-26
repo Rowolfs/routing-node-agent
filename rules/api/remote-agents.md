@@ -1,4 +1,6 @@
-# Несколько удалённых RunNodes
+# Совместимость: прежний HTTPS pull
+
+Для новых подключений используйте [SECRET_KEY/mTLS](agent-secret-key.md). Этот документ описывает сохранённый legacy transport.
 
 Центральная Panel/PostgreSQL размещается независимо от Remnawave Nodes. NODE_ID в окружении Panel необязателен: непустой NODE_ID сохраняет прежний локальный bootstrap с AGENT_TOKEN_FILE/loopback URL. Новый режим — agent-initiated HTTPS pull. Это заменяет прежнее ограничение «удалённые агенты запрещены до mTLS»: публичный TLS-сертификат Panel проверяется, каждый агент аутентифицируется отдельным случайным Bearer token; взаимные TLS-сертификаты и входящее соединение к Agent не требуются. Не использовать insecure TLS или внешний HTTP.
 

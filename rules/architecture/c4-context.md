@@ -10,8 +10,8 @@ C4Context
   System_Ext(remna, "Remnawave Node 2.8.0", "Базовая конфигурация RunNode")
   System_Ext(xray, "Xray 26.6.27", "Работающая маршрутизация")
   Rel(admin, app, "Разворачивает", "SSH / Compose")
-  Rel(peer, app, "Проверяет условия Rules без применения", "HTTPS / pull / node-scoped Bearer")
-  Rel(app, peer, "Получает desired state и отправляет отчёты", "HTTPS / pull / node-scoped Bearer")
+  Rel(peer, app, "Проверяет условия Rules без применения", "mTLS / TLS 1.3")
+  Rel(peer, app, "Передаёт desired state и читает отчёты", "mTLS / TLS 1.3")
   Rel(app, remna, "Читает get-config", "HTTP / abstract Unix socket")
   Rel(app, xray, "Stats, List, Add, Remove, BalancerInfo", "gRPC / abstract Unix socket")
 ```
@@ -44,3 +44,5 @@ Speed probe: UI → Backend → Agent → существующий PROBE SOCKS/X
 
 
 Несколько RunNodes: центральная Panel ↔ исходящий verified HTTPS pull каждого Agent (отдельный node-scoped Bearer). Desired/report/bootstrap остаются durable; диагностика идёт через ограниченный in-memory command relay. Входящие Agent URL не используются; локальный bootstrap совместим. См. [ADR 0004](../decisions/0004-remote-agent-pull.md) и [контракт](../api/remote-agents.md).
+
+Основной onboarding: [ADR 0005](../decisions/0005-agent-mtls-secret-key.md). Panel инициирует mTLS к каждой RunNode; SECRET_KEY задаёт node/server identity, клиентский private key остаётся в Backend. Provision API выдаёт действующий ключ установщику; encrypted credentials в PostgreSQL. Direct worker передаёт durable desired и получает наблюдённый report; старые pull/local подключения совместимы.

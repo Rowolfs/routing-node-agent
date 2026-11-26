@@ -4,25 +4,28 @@ Go-агент для Remnawave Node **2.8.0** / Xray **26.6.27**: native gRPC, d
 
 Backend: https://github.com/Rowolfs/routing-panel
 
-## Подключение к центральной Panel
+## Подключение через SECRET_KEY
 
 На каждой RunNode с Remnawave Node 2.8.0 / Xray 26.6.27 и host network:
 
-1. В Backyard Panel → Ноды → нужная RunNode → «Подключить Agent» скачайте JSON настроек и перенесите на этот сервер с правами 0600.
-2. Клонируйте приватный репозиторий и выполняйте команды из его каталога от пользователя с доступом к Docker:
+1. В Backyard Panel → Ноды → Подключить Agent укажите адрес RunNode и порт 18083. Создайте и скопируйте SECRET_KEY.
+2. Клонируйте репозиторий, подготовьте локальные credentials/runtime и .env:
 
 ```sh
+cp .env.example .env
 sh scripts/export-remnawave-credentials.sh .secrets remnawave-node
 sh scripts/export-probe-runtime.sh remnawave-node .runtime
-sh scripts/enroll.sh /secure/path/backyard-agent.json
+# В .env задать LOCAL_UID/LOCAL_GID (id -u / id -g), вставить SECRET_KEY из Panel.
 docker compose up -d --build --wait
 ```
 
-После установки удалите перенесённый JSON; рабочий токен находится в .secrets/agent-token. enrollment задаёт NODE_ID, PANEL_URL=https://... и UID/GID в .env, сохраняя остальные настройки. Не используйте один каталог с ownership разных нод. Для перевыпуска токена повторите enroll и docker compose up -d --build --wait. Секреты/журналы не удаляйте.
+Из параметров подключения нужен только SECRET_KEY. NODE_ID и PANEL_URL в этом режиме не используются. Строка включает node UUID и server TLS identity; Agent не получает приватный клиентский ключ Panel. Порт mTLS API включён в SECRET_KEY (по умолчанию 18083), NODE_PORT нужен только для явного переопределения; разрешите доступ с сервера Backyard Panel. Панель сама передаёт desired state и читает отчёты каждые 5s. Служебные SOCKS/PROBE создаются автоматически. Локальная проверка процесса: curl -fsS http://127.0.0.1:18081/healthz; состояние Xray — в Panel.
 
-Agent сам получает desired state и диагностические команды по HTTPS. Нужен исходящий TCP/443 к Panel, входящие порты Agent открывать не нужно. TLS сертификат/hostname проверяются; частный CA можно добавить файлом .secrets/control-ca.crt и CONTROL_CA_FILE=/run/secrets/control-ca.crt в .env. Не отключайте проверку TLS. Служебный SOCKS/PROBE создаются автоматически. После пересоздания Remnawave Node повторите экспорт credentials; после обновления — также runtime.
+Для перевыпуска замените SECRET_KEY и пересоздайте Agent. Journal/.state и dynamic assignments сохраняются. Не используйте journal другой ноды. После пересоздания контейнера Remnawave Node повторите export-remnawave-credentials, после обновления — также export-probe-runtime. SECRET_KEY не является секретом Remnawave Node: ключи двух систем не переиспользуются.
 
-Проверка: curl -fsS http://127.0.0.1:18081/healthz; docker compose logs --tail=100 agent. Доступность Xray и результат reconciliation смотрите в Panel. См. [контракт remote-agents](rules/api/remote-agents.md).
+Автоматический установщик получает ключ из POST /api/provision/nodes/{UUID}/secret-key на Backyard Panel с отдельным installer Bearer; повторный запрос возвращает действующий ключ без ротации. Installer token остаётся у установщика — на RunNode сохраняется только SECRET_KEY. Полный [контракт](rules/api/agent-secret-key.md).
+
+Старый HTTPS pull/JSON enroll остаётся режимом совместимости для существующих установок: [remote-agents](rules/api/remote-agents.md). Для нового подключения скачивать настройки и запускать enroll.sh не нужно.
 
 ## Локальный запуск на одной RunNode
 
