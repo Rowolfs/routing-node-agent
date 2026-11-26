@@ -10,8 +10,8 @@ C4Context
   System_Ext(remna, "Remnawave Node 2.8.0", "Базовая конфигурация RunNode")
   System_Ext(xray, "Xray 26.6.27", "Работающая маршрутизация")
   Rel(admin, app, "Разворачивает", "SSH / Compose")
-  Rel(peer, app, "Проверяет условия Rules без применения", "HTTP / loopback / Bearer")
-  Rel(app, peer, "Получает desired state и отправляет отчёты", "HTTP / loopback / Bearer")
+  Rel(peer, app, "Проверяет условия Rules без применения", "HTTPS / pull / node-scoped Bearer")
+  Rel(app, peer, "Получает desired state и отправляет отчёты", "HTTPS / pull / node-scoped Bearer")
   Rel(app, remna, "Читает get-config", "HTTP / abstract Unix socket")
   Rel(app, xray, "Stats, List, Add, Remove, BalancerInfo", "gRPC / abstract Unix socket")
 ```
@@ -41,3 +41,6 @@ Rules: Backend хранит зашифрованный независимый к
 Speed probe: UI → Backend → Agent → существующий PROBE SOCKS/Xray → выбранный VLESS Host → Cloudflare download/upload. Последовательные ограниченные потоки без сохранения payload на диск; результаты сохраняются как kind=speed. См. [контракт](../api/speed-probe.md).
 
 Диагностика проб: Agent HTTP trace → безопасные stage/error/status → Backend allowlist → сохранённый ProbeResult → отдельные результаты ↓/↑ в Dashboard. Сырые сетевые ошибки и credentials не передаются; legacy результаты без stage совместимы.
+
+
+Несколько RunNodes: центральная Panel ↔ исходящий verified HTTPS pull каждого Agent (отдельный node-scoped Bearer). Desired/report/bootstrap остаются durable; диагностика идёт через ограниченный in-memory command relay. Входящие Agent URL не используются; локальный bootstrap совместим. См. [ADR 0004](../decisions/0004-remote-agent-pull.md) и [контракт](../api/remote-agents.md).

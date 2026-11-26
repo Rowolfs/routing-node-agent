@@ -4,7 +4,27 @@ Go-агент для Remnawave Node **2.8.0** / Xray **26.6.27**: native gRPC, d
 
 Backend: https://github.com/Rowolfs/routing-panel
 
-## Запуск на RunNode
+## Подключение к центральной Panel
+
+На каждой RunNode с Remnawave Node 2.8.0 / Xray 26.6.27 и host network:
+
+1. В Backyard Panel → Ноды → нужная RunNode → «Подключить Agent» скачайте JSON настроек и перенесите на этот сервер с правами 0600.
+2. Клонируйте приватный репозиторий и выполняйте команды из его каталога от пользователя с доступом к Docker:
+
+```sh
+sh scripts/export-remnawave-credentials.sh .secrets remnawave-node
+sh scripts/export-probe-runtime.sh remnawave-node .runtime
+sh scripts/enroll.sh /secure/path/backyard-agent.json
+docker compose up -d --build --wait
+```
+
+После установки удалите перенесённый JSON; рабочий токен находится в .secrets/agent-token. enrollment задаёт NODE_ID, PANEL_URL=https://... и UID/GID в .env, сохраняя остальные настройки. Не используйте один каталог с ownership разных нод. Для перевыпуска токена повторите enroll и docker compose up -d --build --wait. Секреты/журналы не удаляйте.
+
+Agent сам получает desired state и диагностические команды по HTTPS. Нужен исходящий TCP/443 к Panel, входящие порты Agent открывать не нужно. TLS сертификат/hostname проверяются; частный CA можно добавить файлом .secrets/control-ca.crt и CONTROL_CA_FILE=/run/secrets/control-ca.crt в .env. Не отключайте проверку TLS. Служебный SOCKS/PROBE создаются автоматически. После пересоздания Remnawave Node повторите экспорт credentials; после обновления — также runtime.
+
+Проверка: curl -fsS http://127.0.0.1:18081/healthz; docker compose logs --tail=100 agent. Доступность Xray и результат reconciliation смотрите в Panel. См. [контракт remote-agents](rules/api/remote-agents.md).
+
+## Локальный запуск на одной RunNode
 
 ```sh
 cp .env.example .env
@@ -38,7 +58,7 @@ Runtime credentials читаются из `/run/s6/container_environment` вну
 - `GET /v1/discovery` — разрешённая сводка базового get-config, Bearer.
 - `GET /v1/runtime` — фактический gRPC/report, Bearer; без client credentials.
 
-Назначения приходят только от Backend; прямые Add/Remove через HTTP агента не публикуются. Межсерверные HTTP URL запрещены до этапа mTLS.
+Назначения приходят только от Backend; прямые Add/Remove через HTTP агента не публикуются. Межсерверный plain HTTP запрещён. Удалённая Panel использует verified HTTPS pull, описанный выше.
 
 ## Сборка и проверка
 

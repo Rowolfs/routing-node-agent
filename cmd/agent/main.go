@@ -79,7 +79,14 @@ func main() {
 		os.Exit(1)
 	}
 	engine.SetController(manager)
-	poller, err := control.New(env("PANEL_URL", "http://127.0.0.1:18080"), token, os.Getenv("NODE_ID"), engine)
+	base := env("PANEL_URL", "http://127.0.0.1:18080")
+	var poller *control.Poller
+	remote := strings.HasPrefix(base, "https://")
+	if remote {
+		poller, err = control.NewRemote(base, token, os.Getenv("NODE_ID"), os.Getenv("CONTROL_CA_FILE"), engine)
+	} else {
+		poller, err = control.New(base, token, os.Getenv("NODE_ID"), engine)
+	}
 	if err != nil {
 		slog.Error("control_plane_configuration_failed")
 		os.Exit(1)
@@ -89,6 +96,9 @@ func main() {
 	defer stop()
 	go engine.Run(ctx)
 	go poller.Run(ctx)
+	if remote {
+		go poller.RunCommands(ctx, srv.Handler)
+	}
 	go func() {
 		<-ctx.Done()
 		shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
