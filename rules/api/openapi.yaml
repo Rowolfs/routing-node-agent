@@ -1178,6 +1178,21 @@
           },
           "speed": {
             "$ref": "#/components/schemas/SpeedResult"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "setup",
+              "connect",
+              "tls",
+              "request_headers",
+              "upload_body",
+              "response_headers",
+              "download_body",
+              "response_body",
+              "complete"
+            ],
+            "description": "Optional safe diagnostic phase; absent on older records"
           }
         }
       },
@@ -1284,6 +1299,21 @@
           },
           "error": {
             "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "setup",
+              "connect",
+              "tls",
+              "request_headers",
+              "upload_body",
+              "response_headers",
+              "download_body",
+              "response_body",
+              "complete"
+            ],
+            "description": "Optional safe diagnostic phase; absent on older records"
           }
         }
       },

@@ -7,6 +7,7 @@ type ProbeRequest struct {
 	Outbound Outbound `json:"outbound"`
 }
 type TransferResult struct {
+	Stage      string  `json:"stage,omitempty"`
 	Status     string  `json:"status"`
 	Bytes      int64   `json:"bytes"`
 	DurationMS int64   `json:"duration_ms"`
@@ -20,6 +21,7 @@ type SpeedResult struct {
 	Upload   TransferResult `json:"upload"`
 }
 type ProbeResult struct {
+	Stage      string       `json:"stage,omitempty"`
 	Speed      *SpeedResult `json:"speed,omitempty"`
 	NodeID     string       `json:"node_id"`
 	HostID     string       `json:"host_id"`

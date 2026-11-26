@@ -39,3 +39,5 @@ Rules: Backend хранит зашифрованный независимый к
 Правило из inbound: Dashboard запрашивает metadata Backend → Agent; Agent пересекает base Node inbounds с runtime HandlerService и исключает служебные входы. В браузер идут только tag/protocol. Выбор сохраняет обычный RuleTemplate; применение остаётся прежним атомарным Save. См. [контракт](../api/inbound-rules.md).
 
 Speed probe: UI → Backend → Agent → существующий PROBE SOCKS/Xray → выбранный VLESS Host → Cloudflare download/upload. Последовательные ограниченные потоки без сохранения payload на диск; результаты сохраняются как kind=speed. См. [контракт](../api/speed-probe.md).
+
+Диагностика проб: Agent HTTP trace → безопасные stage/error/status → Backend allowlist → сохранённый ProbeResult → отдельные результаты ↓/↑ в Dashboard. Сырые сетевые ошибки и credentials не передаются; legacy результаты без stage совместимы.

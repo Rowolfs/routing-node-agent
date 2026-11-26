@@ -26,6 +26,7 @@ func finishTransfer(part *model.TransferResult, start time.Time) {
 	}
 	if part.Error == "" {
 		part.Status = "ok"
+		part.Stage = "complete"
 	} else {
 		part.Status = "failed"
 	}
@@ -37,7 +38,7 @@ func (m *Manager) measureSpeed(ctx context.Context, client *http.Client) *model.
 	out := &model.SpeedResult{}
 	out.Download = m.speedDownload(ctx, client)
 	if ctx.Err() != nil {
-		out.Upload = model.TransferResult{Status: "failed", Error: "speed_canceled"}
+		out.Upload = model.TransferResult{Status: "failed", Error: "speed_canceled", Stage: "setup"}
 		return out
 	}
 	out.Upload = m.speedUpload(ctx, client)
@@ -48,7 +49,9 @@ func (m *Manager) speedDownload(parent context.Context, client *http.Client) (pa
 	defer cancel()
 	start := time.Now()
 	defer finishTransfer(&part, start)
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, m.SpeedDownloadURL, nil)
+	traced, trace := tracedProbeContext(ctx, false)
+	defer func() { part.Stage = trace.stage() }()
+	req, err := http.NewRequestWithContext(traced, http.MethodGet, m.SpeedDownloadURL, nil)
 	if err != nil {
 		part.Error = "speed_download_failed"
 		return
@@ -57,7 +60,7 @@ func (m *Manager) speedDownload(parent context.Context, client *http.Client) (pa
 	req.Header.Set("Cache-Control", "no-cache, no-store")
 	resp, err := client.Do(req)
 	if err != nil {
-		part.Error = "speed_download_failed"
+		part.Error = probeFailureCode(ctx, err, "speed_download_failed")
 		return
 	}
 	defer resp.Body.Close()
@@ -70,12 +73,16 @@ func (m *Manager) speedDownload(parent context.Context, client *http.Client) (pa
 		part.Error = "speed_response_invalid"
 		return
 	}
+	trace.phase.Store(phaseDownloadBody)
 	part.Bytes, err = io.CopyBuffer(io.Discard, io.LimitReader(resp.Body, speedByteLimit), make([]byte, 32*1024))
 	part.Limited = part.Bytes == speedByteLimit || ctx.Err() == context.DeadlineExceeded
+	if ctx.Err() == context.DeadlineExceeded && part.Bytes < speedMinimum && part.Error == "" {
+		part.Error = "probe_timeout"
+	}
 	if parent.Err() != nil {
 		part.Error = "speed_canceled"
 	} else if err != nil && ctx.Err() != context.DeadlineExceeded {
-		part.Error = "speed_download_failed"
+		part.Error = probeFailureCode(ctx, err, "speed_download_failed")
 	}
 	return
 }
@@ -84,6 +91,14 @@ func (m *Manager) speedUpload(parent context.Context, client *http.Client) (part
 	defer cancel()
 	start := time.Now()
 	defer finishTransfer(&part, start)
+	var lastTrace *probeTrace
+	defer func() {
+		if lastTrace != nil {
+			part.Stage = lastTrace.stage()
+		} else {
+			part.Stage = "setup"
+		}
+	}()
 	payload := make([]byte, 4*1024*1024)
 	if _, err := rand.Read(payload); err != nil {
 		part.Error = "speed_upload_failed"
@@ -93,13 +108,15 @@ func (m *Manager) speedUpload(parent context.Context, client *http.Client) (part
 	for part.Bytes < speedByteLimit && ctx.Err() == nil {
 		size := min(chunk, speedByteLimit-part.Bytes)
 		wrote := make(chan error, 1)
+		traced, phase := tracedProbeContext(ctx, true)
+		lastTrace = phase
 		trace := &httptrace.ClientTrace{WroteRequest: func(info httptrace.WroteRequestInfo) {
 			select {
 			case wrote <- info.Err:
 			default:
 			}
 		}}
-		req, err := http.NewRequestWithContext(httptrace.WithClientTrace(ctx, trace), http.MethodPost, m.SpeedUploadURL, bytes.NewReader(payload[:int(size)]))
+		req, err := http.NewRequestWithContext(httptrace.WithClientTrace(traced, trace), http.MethodPost, m.SpeedUploadURL, bytes.NewReader(payload[:int(size)]))
 		if err != nil {
 			part.Error = "speed_upload_failed"
 			return
@@ -111,11 +128,12 @@ func (m *Manager) speedUpload(parent context.Context, client *http.Client) (part
 		resp, err := client.Do(req)
 		if err != nil {
 			if ctx.Err() == nil {
-				part.Error = "speed_upload_failed"
+				part.Error = probeFailureCode(ctx, err, "speed_upload_failed")
 			}
 			break
 		}
 		part.HTTPStatus = resp.StatusCode
+		phase.phase.Store(phaseUploadResponse)
 		_, readErr := io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
 		resp.Body.Close()
 		if resp.StatusCode != 200 && resp.StatusCode != 204 {
@@ -130,7 +148,12 @@ func (m *Manager) speedUpload(parent context.Context, client *http.Client) (part
 		}
 		if readErr != nil || writeErr != nil {
 			if ctx.Err() == nil {
-				part.Error = "speed_upload_failed"
+				if readErr != nil {
+					part.Error = probeFailureCode(ctx, readErr, "speed_upload_failed")
+				} else {
+					phase.phase.Store(phaseUploadBody)
+					part.Error = probeFailureCode(ctx, writeErr, "speed_upload_failed")
+				}
 			}
 			break
 		}
@@ -140,6 +163,9 @@ func (m *Manager) speedUpload(parent context.Context, client *http.Client) (part
 		}
 	}
 	part.Limited = part.Bytes == speedByteLimit || ctx.Err() == context.DeadlineExceeded
+	if ctx.Err() == context.DeadlineExceeded && part.Bytes < speedMinimum && part.Error == "" {
+		part.Error = "probe_timeout"
+	}
 	if parent.Err() != nil {
 		part.Error = "speed_canceled"
 	}

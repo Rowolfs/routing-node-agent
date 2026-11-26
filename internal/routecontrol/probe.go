@@ -44,7 +44,8 @@ func (m *Manager) Probe(ctx context.Context, request model.ProbeRequest) (result
 		connection, err := (&net.Dialer{}).DialContext(call, "tcp", net.JoinHostPort(s.Address, strconv.Itoa(int(s.Port))))
 		result.DurationMS = time.Since(start).Milliseconds()
 		if err != nil {
-			result.Error = "tcp_connect_failed"
+			result.Error = probeFailureCode(call, err, "tcp_connect_failed")
+			result.Stage = "connect"
 			if call.Err() != nil {
 				result.Error = "probe_timeout"
 			}
@@ -132,23 +133,14 @@ func (m *Manager) Probe(ctx context.Context, request model.ProbeRequest) (result
 		return result, nil
 	}
 	client := &http.Client{Transport: transport, Timeout: 8 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, m.Target, nil)
+	traced, trace := tracedProbeContext(ctx, false)
+	req, _ := http.NewRequestWithContext(traced, http.MethodGet, m.Target, nil)
 	start := time.Now()
 	response, err := client.Do(req)
 	result.DurationMS = time.Since(start).Milliseconds()
 	if err != nil {
-		result.Error = "proxy_get_failed"
-		var timeout net.Error
-		if ctx.Err() != nil || (errors.As(err, &timeout) && timeout.Timeout()) {
-			result.Error = "probe_timeout"
-		}
-		var cert *tls.CertificateVerificationError
-		if errors.As(err, &cert) {
-			result.Error = "probe_tls_failed"
-		}
-		if errors.Is(err, io.EOF) {
-			result.Error = "proxy_eof"
-		}
+		result.Error = probeFailureCode(ctx, err, "proxy_get_failed")
+		result.Stage = trace.stage()
 		return result, nil
 	}
 	defer response.Body.Close()
