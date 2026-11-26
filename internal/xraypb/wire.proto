@@ -52,6 +52,6 @@ message CoreConfig { repeated Inbound inbound = 1; repeated Outbound outbound = 
 message RouterChange { Typed config = 1; bool shouldAppend = 2; }
 message RuleListItem { string tag = 1; string ruleTag = 2; }
 message RuleList { repeated RuleListItem rules = 1; }
-message RouteContext { string InboundTag = 1; int32 Network = 2; uint32 TargetPort = 6; string TargetDomain = 7; string OutboundTag = 12; }
+message RouteContext { string InboundTag = 1; int32 Network = 2; repeated bytes SourceIPs = 3; repeated bytes TargetIPs = 4; uint32 SourcePort = 5; uint32 TargetPort = 6; string TargetDomain = 7; string Protocol = 8; string User = 9; map<string,string> Attributes = 10; repeated string OutboundGroupTags = 11; string OutboundTag = 12; repeated bytes LocalIPs = 13; uint32 LocalPort = 14; uint32 VlessRoute = 15; }
 message TestRouteRequest { RouteContext RoutingContext = 1; }
 message SetOverride { string balancerTag = 1; string target = 2; }

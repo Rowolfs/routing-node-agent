@@ -2115,14 +2115,24 @@ func (x *RuleList) GetRules() []*RuleListItem {
 }
 
 type RouteContext struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	InboundTag    string                 `protobuf:"bytes,1,opt,name=InboundTag,proto3" json:"InboundTag,omitempty"`
-	Network       int32                  `protobuf:"varint,2,opt,name=Network,proto3" json:"Network,omitempty"`
-	TargetPort    uint32                 `protobuf:"varint,6,opt,name=TargetPort,proto3" json:"TargetPort,omitempty"`
-	TargetDomain  string                 `protobuf:"bytes,7,opt,name=TargetDomain,proto3" json:"TargetDomain,omitempty"`
-	OutboundTag   string                 `protobuf:"bytes,12,opt,name=OutboundTag,proto3" json:"OutboundTag,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	InboundTag        string                 `protobuf:"bytes,1,opt,name=InboundTag,proto3" json:"InboundTag,omitempty"`
+	Network           int32                  `protobuf:"varint,2,opt,name=Network,proto3" json:"Network,omitempty"`
+	SourceIPs         [][]byte               `protobuf:"bytes,3,rep,name=SourceIPs,proto3" json:"SourceIPs,omitempty"`
+	TargetIPs         [][]byte               `protobuf:"bytes,4,rep,name=TargetIPs,proto3" json:"TargetIPs,omitempty"`
+	SourcePort        uint32                 `protobuf:"varint,5,opt,name=SourcePort,proto3" json:"SourcePort,omitempty"`
+	TargetPort        uint32                 `protobuf:"varint,6,opt,name=TargetPort,proto3" json:"TargetPort,omitempty"`
+	TargetDomain      string                 `protobuf:"bytes,7,opt,name=TargetDomain,proto3" json:"TargetDomain,omitempty"`
+	Protocol          string                 `protobuf:"bytes,8,opt,name=Protocol,proto3" json:"Protocol,omitempty"`
+	User              string                 `protobuf:"bytes,9,opt,name=User,proto3" json:"User,omitempty"`
+	Attributes        map[string]string      `protobuf:"bytes,10,rep,name=Attributes,proto3" json:"Attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	OutboundGroupTags []string               `protobuf:"bytes,11,rep,name=OutboundGroupTags,proto3" json:"OutboundGroupTags,omitempty"`
+	OutboundTag       string                 `protobuf:"bytes,12,opt,name=OutboundTag,proto3" json:"OutboundTag,omitempty"`
+	LocalIPs          [][]byte               `protobuf:"bytes,13,rep,name=LocalIPs,proto3" json:"LocalIPs,omitempty"`
+	LocalPort         uint32                 `protobuf:"varint,14,opt,name=LocalPort,proto3" json:"LocalPort,omitempty"`
+	VlessRoute        uint32                 `protobuf:"varint,15,opt,name=VlessRoute,proto3" json:"VlessRoute,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *RouteContext) Reset() {
@@ -2169,6 +2179,27 @@ func (x *RouteContext) GetNetwork() int32 {
 	return 0
 }
 
+func (x *RouteContext) GetSourceIPs() [][]byte {
+	if x != nil {
+		return x.SourceIPs
+	}
+	return nil
+}
+
+func (x *RouteContext) GetTargetIPs() [][]byte {
+	if x != nil {
+		return x.TargetIPs
+	}
+	return nil
+}
+
+func (x *RouteContext) GetSourcePort() uint32 {
+	if x != nil {
+		return x.SourcePort
+	}
+	return 0
+}
+
 func (x *RouteContext) GetTargetPort() uint32 {
 	if x != nil {
 		return x.TargetPort
@@ -2183,11 +2214,60 @@ func (x *RouteContext) GetTargetDomain() string {
 	return ""
 }
 
+func (x *RouteContext) GetProtocol() string {
+	if x != nil {
+		return x.Protocol
+	}
+	return ""
+}
+
+func (x *RouteContext) GetUser() string {
+	if x != nil {
+		return x.User
+	}
+	return ""
+}
+
+func (x *RouteContext) GetAttributes() map[string]string {
+	if x != nil {
+		return x.Attributes
+	}
+	return nil
+}
+
+func (x *RouteContext) GetOutboundGroupTags() []string {
+	if x != nil {
+		return x.OutboundGroupTags
+	}
+	return nil
+}
+
 func (x *RouteContext) GetOutboundTag() string {
 	if x != nil {
 		return x.OutboundTag
 	}
 	return ""
+}
+
+func (x *RouteContext) GetLocalIPs() [][]byte {
+	if x != nil {
+		return x.LocalIPs
+	}
+	return nil
+}
+
+func (x *RouteContext) GetLocalPort() uint32 {
+	if x != nil {
+		return x.LocalPort
+	}
+	return 0
+}
+
+func (x *RouteContext) GetVlessRoute() uint32 {
+	if x != nil {
+		return x.VlessRoute
+	}
+	return 0
 }
 
 type TestRouteRequest struct {
@@ -2440,17 +2520,37 @@ const file_internal_xraypb_wire_proto_rawDesc = "" +
 	"\x03tag\x18\x01 \x01(\tR\x03tag\x12\x18\n" +
 	"\aruleTag\x18\x02 \x01(\tR\aruleTag\"B\n" +
 	"\bRuleList\x126\n" +
-	"\x05rules\x18\x01 \x03(\v2 .backyard.xray.wire.RuleListItemR\x05rules\"\xae\x01\n" +
+	"\x05rules\x18\x01 \x03(\v2 .backyard.xray.wire.RuleListItemR\x05rules\"\xd3\x04\n" +
 	"\fRouteContext\x12\x1e\n" +
 	"\n" +
 	"InboundTag\x18\x01 \x01(\tR\n" +
 	"InboundTag\x12\x18\n" +
-	"\aNetwork\x18\x02 \x01(\x05R\aNetwork\x12\x1e\n" +
+	"\aNetwork\x18\x02 \x01(\x05R\aNetwork\x12\x1c\n" +
+	"\tSourceIPs\x18\x03 \x03(\fR\tSourceIPs\x12\x1c\n" +
+	"\tTargetIPs\x18\x04 \x03(\fR\tTargetIPs\x12\x1e\n" +
+	"\n" +
+	"SourcePort\x18\x05 \x01(\rR\n" +
+	"SourcePort\x12\x1e\n" +
 	"\n" +
 	"TargetPort\x18\x06 \x01(\rR\n" +
 	"TargetPort\x12\"\n" +
-	"\fTargetDomain\x18\a \x01(\tR\fTargetDomain\x12 \n" +
-	"\vOutboundTag\x18\f \x01(\tR\vOutboundTag\"\\\n" +
+	"\fTargetDomain\x18\a \x01(\tR\fTargetDomain\x12\x1a\n" +
+	"\bProtocol\x18\b \x01(\tR\bProtocol\x12\x12\n" +
+	"\x04User\x18\t \x01(\tR\x04User\x12P\n" +
+	"\n" +
+	"Attributes\x18\n" +
+	" \x03(\v20.backyard.xray.wire.RouteContext.AttributesEntryR\n" +
+	"Attributes\x12,\n" +
+	"\x11OutboundGroupTags\x18\v \x03(\tR\x11OutboundGroupTags\x12 \n" +
+	"\vOutboundTag\x18\f \x01(\tR\vOutboundTag\x12\x1a\n" +
+	"\bLocalIPs\x18\r \x03(\fR\bLocalIPs\x12\x1c\n" +
+	"\tLocalPort\x18\x0e \x01(\rR\tLocalPort\x12\x1e\n" +
+	"\n" +
+	"VlessRoute\x18\x0f \x01(\rR\n" +
+	"VlessRoute\x1a=\n" +
+	"\x0fAttributesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\\\n" +
 	"\x10TestRouteRequest\x12H\n" +
 	"\x0eRoutingContext\x18\x01 \x01(\v2 .backyard.xray.wire.RouteContextR\x0eRoutingContext\"G\n" +
 	"\vSetOverride\x12 \n" +
@@ -2469,7 +2569,7 @@ func file_internal_xraypb_wire_proto_rawDescGZIP() []byte {
 	return file_internal_xraypb_wire_proto_rawDescData
 }
 
-var file_internal_xraypb_wire_proto_msgTypes = make([]protoimpl.MessageInfo, 39)
+var file_internal_xraypb_wire_proto_msgTypes = make([]protoimpl.MessageInfo, 40)
 var file_internal_xraypb_wire_proto_goTypes = []any{
 	(*Empty)(nil),               // 0: backyard.xray.wire.Empty
 	(*Typed)(nil),               // 1: backyard.xray.wire.Typed
@@ -2510,6 +2610,7 @@ var file_internal_xraypb_wire_proto_goTypes = []any{
 	(*TestRouteRequest)(nil),    // 36: backyard.xray.wire.TestRouteRequest
 	(*SetOverride)(nil),         // 37: backyard.xray.wire.SetOverride
 	nil,                         // 38: backyard.xray.wire.XHTTP.HeadersEntry
+	nil,                         // 39: backyard.xray.wire.RouteContext.AttributesEntry
 }
 var file_internal_xraypb_wire_proto_depIdxs = []int32{
 	1,  // 0: backyard.xray.wire.Outbound.sender_settings:type_name -> backyard.xray.wire.Typed
@@ -2551,12 +2652,13 @@ var file_internal_xraypb_wire_proto_depIdxs = []int32{
 	1,  // 36: backyard.xray.wire.CoreConfig.app:type_name -> backyard.xray.wire.Typed
 	1,  // 37: backyard.xray.wire.RouterChange.config:type_name -> backyard.xray.wire.Typed
 	33, // 38: backyard.xray.wire.RuleList.rules:type_name -> backyard.xray.wire.RuleListItem
-	35, // 39: backyard.xray.wire.TestRouteRequest.RoutingContext:type_name -> backyard.xray.wire.RouteContext
-	40, // [40:40] is the sub-list for method output_type
-	40, // [40:40] is the sub-list for method input_type
-	40, // [40:40] is the sub-list for extension type_name
-	40, // [40:40] is the sub-list for extension extendee
-	0,  // [0:40] is the sub-list for field type_name
+	39, // 39: backyard.xray.wire.RouteContext.Attributes:type_name -> backyard.xray.wire.RouteContext.AttributesEntry
+	35, // 40: backyard.xray.wire.TestRouteRequest.RoutingContext:type_name -> backyard.xray.wire.RouteContext
+	41, // [41:41] is the sub-list for method output_type
+	41, // [41:41] is the sub-list for method input_type
+	41, // [41:41] is the sub-list for extension type_name
+	41, // [41:41] is the sub-list for extension extendee
+	0,  // [0:41] is the sub-list for field type_name
 }
 
 func init() { file_internal_xraypb_wire_proto_init() }
@@ -2574,7 +2676,7 @@ func file_internal_xraypb_wire_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_internal_xraypb_wire_proto_rawDesc), len(file_internal_xraypb_wire_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   39,
+			NumMessages:   40,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

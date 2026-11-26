@@ -304,6 +304,165 @@
           }
         }
       }
+    },
+    "/v1/route-test": {
+      "get": {
+        "operationId": "routeTestInputs",
+        "security": [
+          {
+            "agentToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current runtime routing context result; no configuration changes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "inbounds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid context"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "503": {
+            "description": "RoutingService unavailable, no route or balancer target"
+          }
+        }
+      },
+      "post": {
+        "operationId": "testRouting",
+        "security": [
+          {
+            "agentToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current runtime routing context result; no configuration changes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "outbound": {
+                      "type": "string"
+                    },
+                    "outbound_groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Raw optional group metadata from Xray; does not identify the matched balancer in 26.6.27"
+                    },
+                    "transition": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid context"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "503": {
+            "description": "RoutingService unavailable, no route or balancer target"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "inbound",
+                  "network",
+                  "target",
+                  "port"
+                ],
+                "properties": {
+                  "inbound": {
+                    "type": "string",
+                    "maxLength": 180
+                  },
+                  "network": {
+                    "type": "string",
+                    "enum": [
+                      "tcp",
+                      "udp"
+                    ]
+                  },
+                  "target": {
+                    "type": "string",
+                    "maxLength": 253
+                  },
+                  "port": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 65535
+                  },
+                  "source_ip": {
+                    "type": "string"
+                  },
+                  "source_port": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 65535
+                  },
+                  "protocol": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "user": {
+                    "type": "string",
+                    "maxLength": 512
+                  },
+                  "attributes": {
+                    "type": "object",
+                    "maxProperties": 32,
+                    "additionalProperties": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  "local_ip": {
+                    "type": "string"
+                  },
+                  "local_port": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 65535
+                  },
+                  "vless_route": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 65535
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

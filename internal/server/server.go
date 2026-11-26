@@ -28,6 +28,9 @@ type Prober interface {
 func New(token string, source Source, engine *reconcile.Engine, diagnostic ...Prober) http.Handler {
 	mux := http.NewServeMux()
 	if len(diagnostic) > 0 {
+		if tester, ok := diagnostic[0].(routeTester); ok {
+			mountRouteTester(mux, token, tester)
+		}
 		if validator, ok := diagnostic[0].(ruleValidator); ok {
 			mountRuleValidation(mux, token, validator)
 		}

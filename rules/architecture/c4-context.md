@@ -29,3 +29,5 @@ C4Context
 Логический fallback между группами: UI показывает только выбор target, Backend хранит и проверяет ациклический граф. Agent автоматически создаёт loopback outbound и виртуальное dispatch-правило, сохраняет ownership receipts и очищает устаревшие переходы. Новых сетевых listeners нет.
 
 Rules: Backend хранит зашифрованный независимый каталог и versioned snapshots назначений. Draft и DnD применяются только атомарным Save RunNode. Agent предоставляет read-only native validation; полный routing заменяется существующим контроллером, сохраняя API/PROBE сверху и DEFAULT последним. Редактор порядка не добавлен.
+
+Отдельный тестер маршрутизации: Dashboard → Backend → Agent → native RoutingService.TestRoute текущего Xray. Конфигурация/черновики/журналы не изменяются. Результат — выбранный outbound, без достоверного имени правила/балансировщика; DNS и webhook совпавшего правила могут сработать по семантике Xray.
