@@ -7,24 +7,23 @@ services:
     # Remnawave Node 2.8.0 uses abstract sockets in the host network namespace
     # on the test stand. A bridge network cannot reach these sockets.
     network_mode: host
-    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
     environment:
       XRAY_COMPILER: /opt/backyard/runtime/xray
       XRAY_ASSETS: /opt/backyard/runtime
       SSL_CERT_FILE: /opt/backyard/runtime/ca-certificates.crt
       SECRET_KEY: "${SECRET_KEY:-}"
-      SECRET_KEY_FILE: "${SECRET_KEY_FILE:-}"
+      AGENT_ENROLLMENT: "${AGENT_ENROLLMENT:-}"
+      CONTROL_CA_PEM: "${CONTROL_CA_PEM:-}"
+      REMNAWAVE_CREDENTIALS: "${REMNAWAVE_CREDENTIALS:-}"
       NODE_PORT: "${NODE_PORT:-}"
-      NODE_ID: "${NODE_ID:-}"
-      PANEL_URL: "${PANEL_URL:-http://127.0.0.1:${PANEL_PORT:-18080}}"
-      CONTROL_CA_FILE: "${CONTROL_CA_FILE:-}"
       STATE_FILE: /var/lib/backyard/state.json
       LISTEN_ADDR: "127.0.0.1:${AGENT_PORT:-18081}"
-      REMNAWAVE_CREDENTIALS_FILE: /run/secrets/remnawave.json
-      AGENT_TOKEN_FILE: /run/secrets/agent-token
     volumes:
-      - ${SECRETS_DIR:-./.secrets}:/run/secrets:ro
-      - ${STATE_DIR:-./.state}:/var/lib/backyard
+      - type: bind
+        source: ${STATE_DIR:-./.state}
+        target: /var/lib/backyard
+        bind:
+          create_host_path: false
       - ${RUNTIME_DIR:-./.runtime}:/opt/backyard/runtime:ro
     read_only: true
     cap_drop: [ALL]

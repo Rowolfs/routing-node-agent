@@ -10,7 +10,6 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"os"
 	"strings"
 	"time"
 
@@ -19,22 +18,18 @@ import (
 
 // NewRemote enables verified HTTPS explicitly; New retains its legacy
 // loopback-only contract for local deployments.
-func NewRemote(base, token, node, caFile string, engine *reconcile.Engine) (*Poller, error) {
+func NewRemote(base, token, node, caPEM string, engine *reconcile.Engine) (*Poller, error) {
 	u, err := url.Parse(base)
 	if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || (u.Path != "" && u.Path != "/") {
 		return nil, errors.New("invalid_remote_control_url")
 	}
 	config := &tls.Config{MinVersion: tls.VersionTLS12}
-	if caFile != "" {
-		pem, err := os.ReadFile(caFile)
-		if err != nil {
-			return nil, errors.New("control_ca_unavailable")
-		}
+	if caPEM != "" {
 		pool, err := x509.SystemCertPool()
 		if err != nil {
 			pool = x509.NewCertPool()
 		}
-		if !pool.AppendCertsFromPEM(pem) {
+		if !pool.AppendCertsFromPEM([]byte(caPEM)) {
 			return nil, errors.New("invalid_control_ca")
 		}
 		config.RootCAs = pool

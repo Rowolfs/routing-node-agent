@@ -3,9 +3,8 @@ package main
 import (
 	"context"
 	"crypto/tls"
+	"encoding/json"
 	"fmt"
-	"github.com/Rowolfs/routing-node-agent/internal/agenttls"
-	"github.com/Rowolfs/routing-node-agent/internal/routecontrol"
 	"log/slog"
 	"net"
 	"net/http"
@@ -17,9 +16,11 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/Rowolfs/routing-node-agent/internal/agenttls"
 	"github.com/Rowolfs/routing-node-agent/internal/control"
 	"github.com/Rowolfs/routing-node-agent/internal/reconcile"
 	"github.com/Rowolfs/routing-node-agent/internal/remnawave"
+	"github.com/Rowolfs/routing-node-agent/internal/routecontrol"
 	"github.com/Rowolfs/routing-node-agent/internal/server"
 	"github.com/Rowolfs/routing-node-agent/internal/xray"
 )
@@ -38,18 +39,13 @@ func main() {
 		}
 		return
 	}
-	nodeID := os.Getenv("NODE_ID")
-	token := ""
-	securePort := "18083"
+	var nodeID, token, securePort, panelURL string
 	var tlsConfig *tls.Config
 	secret := strings.TrimSpace(os.Getenv("SECRET_KEY"))
-	if path := os.Getenv("SECRET_KEY_FILE"); secret == "" && path != "" {
-		b, err := os.ReadFile(path)
-		if err != nil {
-			slog.Error("secret_key_unavailable")
-			os.Exit(1)
-		}
-		secret = strings.TrimSpace(string(b))
+	enrollment := strings.TrimSpace(os.Getenv("AGENT_ENROLLMENT"))
+	if secret != "" && enrollment != "" {
+		slog.Error("configure either SECRET_KEY or AGENT_ENROLLMENT")
+		os.Exit(1)
 	}
 	if secret != "" {
 		bundle, config, err := agenttls.Parse(secret)
@@ -62,15 +58,25 @@ func main() {
 		token = bundle.Token
 		tlsConfig = config
 	} else {
-		b, err := os.ReadFile(env("AGENT_TOKEN_FILE", "/run/secrets/agent-token"))
-		if err != nil || len(strings.TrimSpace(string(b))) < 32 {
-			slog.Error("agent_token_unavailable")
+		var settings struct {
+			Version  int    `json:"version"`
+			NodeID   string `json:"node_id"`
+			PanelURL string `json:"panel_url"`
+			Token    string `json:"agent_token"`
+		}
+		if json.Unmarshal([]byte(enrollment), &settings) != nil || settings.Version != 1 || !xray.ValidUUID(settings.NodeID) || len(strings.TrimSpace(settings.Token)) < 32 {
+			slog.Error("valid SECRET_KEY or AGENT_ENROLLMENT is required")
 			os.Exit(1)
 		}
-		token = strings.TrimSpace(string(b))
+		nodeID, token, panelURL = settings.NodeID, strings.TrimSpace(settings.Token), settings.PanelURL
 	}
-	source := remnawave.Client{CredentialsFile: env("REMNAWAVE_CREDENTIALS_FILE", "/run/secrets/remnawave.json")}
-	runtime, err := xray.New(source.CredentialsFile)
+	credentials, err := remnawave.ParseCredentials(os.Getenv("REMNAWAVE_CREDENTIALS"))
+	if err != nil {
+		slog.Error("invalid_remnawave_credentials")
+		os.Exit(1)
+	}
+	source := remnawave.Client{Credentials: credentials}
+	runtime, err := xray.New(credentials.GRPCSocket)
 	if err != nil {
 		slog.Error("grpc_client_configuration_failed")
 		os.Exit(1)
@@ -96,7 +102,7 @@ func main() {
 		fmt.Printf("routing preflight ok: rules=%d balancers=%d hash=%s\n", len(plan.Tags), len(plan.Balancers), plan.Hash)
 		return
 	}
-	recovery, err := xray.New(source.CredentialsFile)
+	recovery, err := xray.New(credentials.GRPCSocket)
 	if err != nil {
 		slog.Error("recovery_channel_failed")
 		os.Exit(1)
@@ -109,15 +115,8 @@ func main() {
 	}
 	engine.SetController(manager)
 	var poller *control.Poller
-	remote := false
 	if tlsConfig == nil {
-		base := env("PANEL_URL", "http://127.0.0.1:18080")
-		remote = strings.HasPrefix(base, "https://")
-		if remote {
-			poller, err = control.NewRemote(base, token, nodeID, os.Getenv("CONTROL_CA_FILE"), engine)
-		} else {
-			poller, err = control.New(base, token, nodeID, engine)
-		}
+		poller, err = control.NewRemote(panelURL, token, nodeID, os.Getenv("CONTROL_CA_PEM"), engine)
 		if err != nil {
 			slog.Error("control_plane_configuration_failed")
 			os.Exit(1)
@@ -144,8 +143,6 @@ func main() {
 	go engine.Run(ctx)
 	if poller != nil {
 		go poller.Run(ctx)
-	}
-	if remote {
 		go poller.RunCommands(ctx, srv.Handler)
 	}
 	go func() {

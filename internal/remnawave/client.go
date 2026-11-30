@@ -44,15 +44,32 @@ type Snapshot struct {
 	ObservatorySelectors []string   `json:"observatory_selectors"`
 }
 
-type Client struct{ CredentialsFile string }
+func ParseCredentials(value string) (Credentials, error) {
+	var credentials Credentials
+	if json.Unmarshal([]byte(value), &credentials) != nil || credentials.Socket == "" || credentials.Token == "" ||
+		strings.ContainsRune(credentials.Socket, '\x00') || credentials.GRPCSocket == "" || strings.ContainsRune(credentials.GRPCSocket, '\x00') {
+		return Credentials{}, errors.New("invalid local Remnawave credentials")
+	}
+	return credentials, nil
+}
+
+type Client struct {
+	Credentials     Credentials
+	CredentialsFile string
+}
 
 func (c Client) readConfig(ctx context.Context) ([]byte, error) {
-	var credentials Credentials
-	b, err := os.ReadFile(c.CredentialsFile)
-	if err != nil {
-		return nil, errors.New("read local Remnawave credentials")
+	credentials := c.Credentials
+	if c.CredentialsFile != "" {
+		b, err := os.ReadFile(c.CredentialsFile)
+		if err != nil {
+			return nil, errors.New("read local Remnawave credentials")
+		}
+		if json.Unmarshal(b, &credentials) != nil {
+			return nil, errors.New("invalid local Remnawave credentials")
+		}
 	}
-	if json.Unmarshal(b, &credentials) != nil || credentials.Socket == "" || credentials.Token == "" {
+	if credentials.Socket == "" || credentials.Token == "" {
 		return nil, errors.New("invalid local Remnawave credentials")
 	}
 	if strings.ContainsRune(credentials.Socket, '\x00') {
@@ -77,7 +94,7 @@ func (c Client) readConfig(ctx context.Context) ([]byte, error) {
 		return nil, fmt.Errorf("Remnawave config returned HTTP %d", res.StatusCode)
 	}
 	// Full configs include inbound users. Bound memory and expose only the allowlisted summary.
-	b, err = io.ReadAll(io.LimitReader(res.Body, 32*1024*1024+1))
+	b, err := io.ReadAll(io.LimitReader(res.Body, 32*1024*1024+1))
 	if err != nil || len(b) > 32*1024*1024 {
 		return nil, errors.New("config unreadable or exceeds 32 MiB")
 	}

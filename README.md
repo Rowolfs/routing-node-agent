@@ -12,36 +12,22 @@ Backend: https://github.com/Rowolfs/routing-panel
 2. Клонируйте репозиторий, подготовьте локальные credentials/runtime и .env:
 
 ```sh
-cp .env.example .env
-sh scripts/export-remnawave-credentials.sh .secrets remnawave-node
+sh scripts/export-remnawave-credentials.sh remnawave-node
 sh scripts/export-probe-runtime.sh remnawave-node .runtime
-# В .env задать LOCAL_UID/LOCAL_GID (id -u / id -g), вставить SECRET_KEY из Panel.
+sudo install -d -m 700 -o 1000 -g 1000 .state
+# Вставьте SECRET_KEY в .env.
 docker compose up -d --build --wait
 ```
 
-Из параметров подключения нужен только SECRET_KEY. NODE_ID и PANEL_URL в этом режиме не используются. Строка включает node UUID и server TLS identity; Agent не получает приватный клиентский ключ Panel. Порт mTLS API включён в SECRET_KEY (по умолчанию 18083), NODE_PORT нужен только для явного переопределения; разрешите доступ с сервера Backyard Panel. Панель сама передаёт desired state и читает отчёты каждые 5s. Служебные SOCKS/PROBE создаются автоматически. Локальная проверка процесса: curl -fsS http://127.0.0.1:18081/healthz; состояние Xray — в Panel.
+Первый скрипт создаёт `.env` с правами `0600` и обновляет `REMNAWAVE_CREDENTIALS`. Для записи журнала контейнер использует UID/GID `1000:1000`. Если каталог из `STATE_DIR` уже существует, сохраните его содержимое и при необходимости смените владельца каталога и существующих файлов на `1000:1000`.
 
-Для перевыпуска замените SECRET_KEY и пересоздайте Agent. Journal/.state и dynamic assignments сохраняются. Не используйте journal другой ноды. После пересоздания контейнера Remnawave Node повторите export-remnawave-credentials, после обновления — также export-probe-runtime. SECRET_KEY не является секретом Remnawave Node: ключи двух систем не переиспользуются.
+`SECRET_KEY` включает UUID ноды, TLS-данные и порт агента (по умолчанию `18083`). `NODE_PORT` позволяет явно переопределить порт. Разрешите входящие подключения к этому порту с сервера Panel. Локальная проверка процесса — `curl -fsS http://127.0.0.1:18081/healthz`. Статус соединения с Xray доступен в Panel.
 
-Автоматический установщик получает ключ из POST /api/provision/nodes/{UUID}/secret-key на Backyard Panel с отдельным installer Bearer; повторный запрос возвращает действующий ключ без ротации. Installer token остаётся у установщика — на RunNode сохраняется только SECRET_KEY. Полный [контракт](rules/api/agent-secret-key.md).
+После пересоздания Remnawave Node повторите экспорт credentials и выполните `docker compose up -d --wait`, чтобы агент получил новое окружение. После обновления образа Remnawave Node повторите также экспорт runtime. Для перевыпуска ключа замените `SECRET_KEY` и выполните `docker compose up -d --wait`.
 
-Старый HTTPS pull/JSON enroll остаётся режимом совместимости для существующих установок: [remote-agents](rules/api/remote-agents.md). Для нового подключения скачивать настройки и запускать enroll.sh не нужно.
+Автоматический установщик получает ключ из `POST /api/provision/nodes/{UUID}/secret-key` с отдельным installer Bearer. Повторный запрос возвращает действующий ключ. [Контракт API](rules/api/agent-secret-key.md).
 
-## Локальный запуск на одной RunNode
-
-```sh
-cp .env.example .env
-# Установить NODE_ID из Remnawave Nodes API — это UUID ноды, не пользователя.
-sh scripts/export-remnawave-credentials.sh .secrets remnawave-node
-sh scripts/export-probe-runtime.sh remnawave-node .runtime
-docker compose up -d --build --wait
-```
-
-Сначала запустите Backend/БД. Agent API слушает `127.0.0.1:18081`, Backend по умолчанию `127.0.0.1:18080`. Оба Compose-проекта работают на одном Linux-хосте. Host network необходим для abstract Unix sockets существующей Node. Docker socket не монтируется.
-
-`NODE_ID`, `PANEL_URL`, `STATE_FILE`, `REMNAWAVE_CREDENTIALS_FILE`, `AGENT_TOKEN_FILE` задают identity и источники данных. Директория `.state` создаётся экспортирующим скриптом и принадлежит UID из Compose. Секреты и журнал не входят в Git.
-
-Runtime credentials читаются из `/run/s6/container_environment` внутри Node отдельным скриптом на хосте. После пересоздания контейнера Node повторите экспорт: имена сокетов и токен могут измениться. После рестарта только Xray это обычно не требуется. Credentials file перечитывается при gRPC reconnect; сам агент перезапускать не нужно.
+Для действующих подключений через [HTTPS pull](rules/api/remote-agents.md) `sh scripts/enroll.sh /path/to/backyard-agent.json` записывает данные в `AGENT_ENROLLMENT` в `.env`. При переходе со старого локального bootstrap подключите эту же ноду через `SECRET_KEY` и сохраните каталог состояния.
 
 ## Поведение
 
@@ -61,7 +47,7 @@ Runtime credentials читаются из `/run/s6/container_environment` вну
 - `GET /v1/discovery` — разрешённая сводка базового get-config, Bearer.
 - `GET /v1/runtime` — фактический gRPC/report, Bearer; без client credentials.
 
-Назначения приходят только от Backend; прямые Add/Remove через HTTP агента не публикуются. Межсерверный plain HTTP запрещён. Удалённая Panel использует verified HTTPS pull, описанный выше.
+Назначения приходят только от Backend; прямые Add/Remove через HTTP агента не публикуются. Подключение между серверами использует mTLS или проверенный HTTPS pull.
 
 ## Сборка и проверка
 

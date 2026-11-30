@@ -45,6 +45,8 @@ Speed probe: UI → Backend → Agent → существующий PROBE SOCKS/X
 Диагностика проб: Agent HTTP trace → безопасные stage/error/status → Backend allowlist → сохранённый ProbeResult → отдельные результаты ↓/↑ в Dashboard. Сырые сетевые ошибки и credentials не передаются; legacy результаты без stage совместимы.
 
 
-Несколько RunNodes: центральная Panel ↔ исходящий verified HTTPS pull каждого Agent (отдельный node-scoped Bearer). Desired/report/bootstrap остаются durable; диагностика идёт через ограниченный in-memory command relay. Входящие Agent URL не используются; локальный bootstrap совместим. См. [ADR 0004](../decisions/0004-remote-agent-pull.md) и [контракт](../api/remote-agents.md).
+Для прежних подключений доступен HTTPS pull с отдельным Bearer для каждой ноды. Агент сам подключается к панели. Диагностика идёт через ограниченный in-memory command relay. См. [ADR 0004](../decisions/0004-remote-agent-pull.md) и [контракт](../api/remote-agents.md).
 
-Основной onboarding: [ADR 0005](../decisions/0005-agent-mtls-secret-key.md). Panel инициирует mTLS к каждой RunNode; SECRET_KEY задаёт node/server identity, клиентский private key остаётся в Backend. Provision API выдаёт действующий ключ установщику; encrypted credentials в PostgreSQL. Direct worker передаёт durable desired и получает наблюдённый report; старые pull/local подключения совместимы.
+Основной onboarding: [ADR 0005](../decisions/0005-agent-mtls-secret-key.md). Panel инициирует mTLS к каждой RunNode; SECRET_KEY задаёт node/server identity, клиентский private key остаётся в Backend. Provision API выдаёт действующий ключ установщику; encrypted credentials в PostgreSQL. Direct worker передаёт durable desired и получает наблюдённый report.
+
+Docker Compose передаёт `SECRET_KEY` или `AGENT_ENROLLMENT` и локальные credentials из `.env`. UUID берётся из данных подключения. Контейнер записывает журнал в `STATE_DIR` от имени UID/GID 1000:1000.

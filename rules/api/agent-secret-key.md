@@ -4,7 +4,7 @@
 
 ## Установка
 
-В Panel → Ноды → Подключить Agent задаются адрес RunNode и порт (по умолчанию 18083). Панель генерирует и копирует SECRET_KEY. На RunNode в .env достаточно SECRET_KEY=<строка>; NODE_ID и PANEL_URL определяются автоматически/не используются в этом режиме. После подготовки local Remnawave runtime прежними export-скриптами запустить docker compose up -d --build --wait. Agent берёт порт из SECRET_KEY (по умолчанию в Panel 18083), NODE_PORT — необязательный override; локальный healthcheck остаётся 127.0.0.1:18081. Доступ к NODE_PORT следует разрешить серверу Backyard Panel. Публичный HTTPS hostname самой Panel для связи с Agent не требуется; TLS устанавливается напрямую по адресу RunNode.
+В Panel → Ноды → Подключить Agent задаются адрес RunNode и порт (по умолчанию 18083). Панель генерирует и копирует SECRET_KEY. На RunNode в .env достаточно SECRET_KEY=<строка>; UUID ноды берётся из ключа. После подготовки local Remnawave runtime прежними export-скриптами запустить docker compose up -d --build --wait. Agent берёт порт из SECRET_KEY (по умолчанию в Panel 18083), NODE_PORT — необязательный override; локальный healthcheck остаётся 127.0.0.1:18081. Доступ к NODE_PORT следует разрешить серверу Backyard Panel. Публичный HTTPS hostname самой Panel для связи с Agent не требуется; TLS устанавливается напрямую по адресу RunNode.
 
 Bundle — standard base64 JSON {version:1,node_id,port,token,ca_cert,node_cert,node_key}. Token — случайные 256 bits; каждый RunNode имеет отдельный CA. Agent получает только свою server identity, Panel client certificate/key остаются в Backend. TLS 1.3, обязательный клиентский сертификат и проверка EKU/CA; Panel проверяет server SAN backyard-node через CA этой ноды. Проверка сертификата не отключается; DNS SAN постоянный, identity изолируется отдельным CA. CA private key не сохраняется. Server/client сертификаты действуют два года, CA три года; при истечении перевыпустить SECRET_KEY и пересоздать Agent.
 
@@ -18,7 +18,7 @@ POST /api/nodes/{id}/agent {address,port} создаёт подключение;
 
 ## API автоматического установщика
 
-Отдельный PROVISION_TOKEN_FILE=/run/secrets/provision-token. scripts/init-secrets.sh создаёт токен (0600), существующие ключи сохраняет. Без файла API выключен (401). Этот Bearer имеет права provisioning всех зарегистрированных в inventory нод; не открывает Admin API, Bridge UUID, desired state и другие runtime endpoints. Не использовать токен Remnawave или node SECRET_KEY в его роли. Endpoint доступен по HTTPS reverse proxy Panel или локальному SSH tunnel; Bearer нельзя передавать по внешнему plain HTTP.
+Отдельный `PROVISION_TOKEN` из `.env` панели. `scripts/init-env.sh` создаёт токен при пустом значении. Без токена API возвращает 401. Этот Bearer имеет права provisioning всех зарегистрированных в inventory нод; не открывает Admin API, Bridge UUID, desired state и другие runtime endpoints. Не использовать токен Remnawave или node SECRET_KEY в его роли. Endpoint доступен по HTTPS reverse proxy Panel или локальному SSH tunnel; Bearer нельзя передавать по внешнему plain HTTP.
 
 - POST /api/provision/nodes/{UUID}/secret-key — create-or-get, JSON {address?,port?,rotate?:false}. Address по умолчанию из Remnawave inventory, port=18083 для нового подключения. Для существующего подключения пропущенные параметры сохраняются. Повторный запрос возвращает тот же ключ и не сбрасывает last_seen/revision. Явный другой адрес/порт без rotate возвращает 409 agent_endpoint_conflict. Конкурентные одинаковые запросы сходятся к одному credential.
 - GET /api/provision/nodes/{UUID}/secret-key — получить действующий ключ, 404 если ещё не создан.
@@ -34,6 +34,6 @@ curl --fail-with-body -sS -X POST \
   -d '{"port":18083}'
 ```
 
-Прежние local bootstrap и remote HTTPS pull остаются совместимыми. Старый JSON/enroll.sh применяется только к прежнему pull-режиму и не нужен для нового подключения через SECRET_KEY. Этот контракт заменяет основной onboarding ADR 0004, см. ADR 0005.
+Для существующих подключений через HTTPS pull `scripts/enroll.sh` сохраняет JSON регистрации в `AGENT_ENROLLMENT`. Развёртывания со старым локальным bootstrap переходят на `SECRET_KEY` для той же ноды. Этот контракт заменяет основной onboarding ADR 0004, см. ADR 0005.
 
 Источники принципа Remnawave 2.8.0: https://github.com/remnawave/node/blob/2.8.0/src/main.ts и src/common/utils/decode-node-payload/decode-node-payload.ts. Код не копируется; используется собственный, изолированный протокол Backyard.

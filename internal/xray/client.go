@@ -5,10 +5,8 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"net"
-	"os"
 	"regexp"
 	"strings"
 	"time"
@@ -118,19 +116,12 @@ func SpecHash(spec model.Outbound) (string, error) {
 
 type Client struct{ conn *grpc.ClientConn }
 
-func New(credentialsFile string) (*Client, error) {
+func New(socket string) (*Client, error) {
+	if socket == "" || strings.ContainsRune(socket, '\x00') {
+		return nil, errors.New("invalid_grpc_socket")
+	}
 	return Dial(func(ctx context.Context) (net.Conn, error) {
-		b, err := os.ReadFile(credentialsFile)
-		if err != nil {
-			return nil, errors.New("credentials_unavailable")
-		}
-		var c struct {
-			Socket string `json:"grpc_socket"`
-		}
-		if json.Unmarshal(b, &c) != nil || c.Socket == "" || strings.ContainsRune(c.Socket, '\x00') {
-			return nil, errors.New("invalid_grpc_socket")
-		}
-		return (&net.Dialer{Timeout: 3 * time.Second}).DialContext(ctx, "unix", "\x00"+strings.TrimPrefix(c.Socket, "@"))
+		return (&net.Dialer{Timeout: 3 * time.Second}).DialContext(ctx, "unix", "\x00"+strings.TrimPrefix(socket, "@"))
 	})
 }
 func Dial(dial func(context.Context) (net.Conn, error)) (*Client, error) {
